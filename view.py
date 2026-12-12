@@ -25,7 +25,9 @@ def show_main_menu(current_login, is_admin=False):
     print("5. Мои заказы")
     print("6. Мой профиль")
     print("7. Последние 5 заказов")
-    print("8. Админка")
+    print("8. Настройки")
+    if is_admin:
+        print("9. Админка")
 
 @decor
 def show_robot_menu():
@@ -114,12 +116,12 @@ def show_last_orders(orders):
         for item in o["items"]:
             print(f"  {item['name']} x{item['quanity']}")
 
-def show_profile(username, age):
+def show_profile(username, age, phone="", email="", card_masked=""):
     print(f"\nпрофиль: {username}")
-    if age is None:
-        print("возраст: не указан")
-    else:
-        print(f"возраст: {age}")
+    print(f"возраст: {age if age is not None else 'не указан'}")
+    print(f"телефон: {phone if phone else 'не указан'}")
+    print(f"почта: {email if email else 'не указана'}")
+    print(f"карта: {card_masked if card_masked else 'не привязана'}")
 
 def show_thanks_and_exit():
     print("приходи ещё!!!!!! до свидания!")
@@ -151,6 +153,15 @@ def check_password(func):
         if not ok:
             view_error("неверный пароль")
             return
+        return func(*args, **kwargs)
+    return wrapper
+
+def require_auth(func):
+    def wrapper(*args, **kwargs):
+        import model
+        if not model.get_current_login():
+            view_error("войдите в аккаунт или зарегистрируйтесь")
+            return None
         return func(*args, **kwargs)
     return wrapper
 
