@@ -6,44 +6,51 @@
 <title>Шаурма-ресторан</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#12141a;color:#e8e8ea;min-height:100vh}
-header{background:linear-gradient(135deg,#c0392b,#e67e22);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-header h1{font-size:20px;letter-spacing:.5px}
+:root{--bg:#12141a;--card:#1b1e27;--panel:#22262f;--line:#2d323f;--txt:#e8e8ea;--muted:#888;--accent:#e67e22;--ok:#27ae60;--err:#c0392b}
+[data-theme="light"]{--bg:#f5f5f7;--card:#fff;--panel:#f0f0f3;--line:#d8d8de;--txt:#1a1a1f;--muted:#666;--accent:#d35400}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;transition:.2s}
+header{background:linear-gradient(135deg,#c0392b,#e67e22);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{font-size:20px;color:#fff;letter-spacing:.5px}
 header nav{display:flex;gap:8px;flex-wrap:wrap}
 header button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;transition:.2s}
 header button:hover{background:rgba(255,255,255,.3)}
+header .hidden{display:none}
 main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:1fr 340px;gap:20px}
 @media(max-width:820px){main{grid-template-columns:1fr}}
-section{background:#1b1e27;border-radius:14px;padding:18px;border:1px solid #262a36}
-h2{font-size:16px;margin-bottom:14px;color:#f39c12;text-transform:uppercase;letter-spacing:1px}
+section{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
+h2{font-size:15px;margin-bottom:14px;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
 .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.card{background:#22262f;border:1px solid #2d323f;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
-.card:hover{border-color:#e67e22;transform:translateY(-2px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .card .name{font-weight:600;font-size:15px}
-.card .price{color:#2ecc71;font-weight:700}
+.card .price{color:var(--ok);font-weight:700}
 .card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
-.card button{background:#e67e22;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px}
-.card button:hover{background:#d35400}
+.card button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px}
+.card button:hover{filter:brightness(1.1)}
 .card.disabled{opacity:.4;pointer-events:none;position:relative}
 .card.disabled::after{content:"нет ингредиентов";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:10px;font-size:12px;color:#f39c12}
 aside{position:sticky;top:20px;align-self:start}
-.cart-item{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #262a36}
-.cart-total{margin-top:12px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;color:#2ecc71}
-.pay-btn{width:100%;margin-top:14px;background:#27ae60;color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;cursor:pointer;font-weight:600}
-.pay-btn:hover{background:#219150}
-.pay-btn:disabled{background:#333;cursor:not-allowed;color:#777}
-.input{background:#12141a;border:1px solid #2d323f;color:#e8e8ea;border-radius:6px;padding:8px 10px;width:100%;font-size:14px}
-.input:focus{outline:none;border-color:#e67e22}
+.cart-item{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cart-total{margin-top:12px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;color:var(--ok)}
+.pay-btn{width:100%;margin-top:14px;background:var(--ok);color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;cursor:pointer;font-weight:600}
+.pay-btn:hover{filter:brightness(1.1)}
+.pay-btn:disabled{background:#444;cursor:not-allowed;color:#888}
+.pay-btn.warn{background:var(--accent)}
+.pay-btn.danger{background:var(--err)}
+.input{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:8px 10px;width:100%;font-size:14px}
+.input:focus{outline:none;border-color:var(--accent)}
 .stack{display:flex;flex-direction:column;gap:10px}
 .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tab{background:#22262f;border:1px solid #2d323f;color:#aaa;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
-.tab.active{background:#e67e22;color:#fff;border-color:#e67e22}
-.toast{position:fixed;bottom:20px;right:20px;background:#27ae60;color:#fff;padding:12px 18px;border-radius:8px;opacity:0;transform:translateY(20px);transition:.3s;font-size:14px;z-index:99}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#fff;padding:12px 18px;border-radius:8px;opacity:0;transform:translateY(20px);transition:.3s;font-size:14px;z-index:99;max-width:320px}
 .toast.show{opacity:1;transform:translateY(0)}
-.toast.err{background:#c0392b}
-.badge{display:inline-block;background:#262a36;color:#f39c12;font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px}
+.toast.err{background:var(--err)}
+.badge{display:inline-block;background:var(--panel);color:var(--accent);font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px}
 .hidden{display:none}
-.status-line{font-size:13px;color:#888;margin-top:8px}
+.status-line{font-size:13px;color:var(--muted);margin-top:6px}
+.settings-block{margin-bottom:20px}
+.settings-block h3{font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -51,16 +58,18 @@ aside{position:sticky;top:20px;align-self:start}
 <h1>🌯 Шаурма-ресторан</h1>
 <nav>
 <button onclick="showTab('menu')">Меню</button>
-<button onclick="showTab('orders')">Заказы</button>
-<button onclick="showTab('profile')">Профиль</button>
-<button onclick="showTab('admin')">Админка</button>
+<button onclick="showTab('orders')" id="nav-orders" class="hidden">Заказы</button>
+<button onclick="showTab('settings')" id="nav-settings" class="hidden">Настройки</button>
+<button onclick="showTab('admin')" id="nav-admin" class="hidden">Админка</button>
+<button onclick="showTab('auth')" id="nav-auth">Войти / Регистрация</button>
+<button onclick="logout()" id="nav-logout" class="hidden">Выйти</button>
 </nav>
 </header>
 <main>
 <section id="content">
 <div id="tab-menu">
 <h2>Шаурма</h2>
-<div class="menu-grid" id="menu-shaurma"></div>
+<div class="menu-grid" id="menu-shaverma"></div>
 <h2 style="margin-top:20px">Фастфуд</h2>
 <div class="menu-grid" id="menu-fastfud"></div>
 <h2 style="margin-top:20px">Напитки</h2>
@@ -72,28 +81,55 @@ aside{position:sticky;top:20px;align-self:start}
 <h2>Последние 5 заказов</h2>
 <div id="orders-list" class="stack"></div>
 </div>
-<div id="tab-profile" class="hidden">
-<h2>Профиль</h2>
+<div id="tab-settings" class="hidden">
+<h2>Настройки аккаунта</h2>
+<div class="settings-block">
 <div class="stack">
-<input class="input" id="prof-login" placeholder="Логин">
-<input class="input" id="prof-pass" type="password" placeholder="Пароль">
-<input class="input" id="prof-age" type="number" placeholder="Возраст" min="1" max="120">
-<div style="display:flex;gap:8px">
-<button class="pay-btn" onclick="doLogin()">Войти</button>
-<button class="pay-btn" style="background:#e67e22" onclick="doRegister()">Регистрация</button>
+<input class="input" id="set-login" placeholder="Новое имя пользователя">
+<button class="pay-btn warn" onclick="changeUsername()">Сменить имя</button>
+<input class="input" id="set-phone" placeholder="Телефон">
+<button class="pay-btn" onclick="savePhone()">Сохранить телефон</button>
+<input class="input" id="set-email" placeholder="Почта">
+<button class="pay-btn" onclick="saveEmail()">Сохранить почту</button>
+<input class="input" id="set-card" placeholder="Номер карты">
+<button class="pay-btn" onclick="saveCard()">Привязать карту</button>
+<button class="pay-btn danger" onclick="deleteAccount()">Удалить аккаунт</button>
 </div>
-<div class="status-line" id="prof-status"></div>
+</div>
+<h2 style="margin-top:20px">Настройки сайта</h2>
+<div class="settings-block">
+<div class="stack">
+<div style="display:flex;gap:8px">
+<button class="pay-btn warn" onclick="setTheme('dark')">Тёмная тема</button>
+<button class="pay-btn warn" onclick="setTheme('light')">Светлая тема</button>
+</div>
+</div>
 </div>
 </div>
 <div id="tab-admin" class="hidden">
 <h2>Админ-панель</h2>
 <div class="stack">
-<input class="input" id="adm-login" placeholder="Админ-логин">
-<input class="input" id="adm-pass" type="password" placeholder="Админ-пароль">
-<button class="pay-btn" onclick="doAdminLogin()">Войти как админ</button>
-<button class="pay-btn" style="background:#2980b9" onclick="doRestock()">Пополнить ингредиенты</button>
-<div class="status-line" id="adm-status"></div>
+<button class="pay-btn" onclick="doRestock()">Пополнить ингредиенты</button>
+<button class="pay-btn warn" onclick="showAllUsers()">Показать всех пользователей</button>
+<button class="pay-btn warn" onclick="showAllOrders()">Показать все заказы</button>
+<div id="admin-out" class="stack"></div>
 </div>
+</div>
+<div id="tab-auth" class="hidden">
+<h2>Вход</h2>
+<div class="stack">
+<input class="input" id="auth-login" placeholder="Логин">
+<input class="input" id="auth-pass" type="password" placeholder="Пароль">
+<button class="pay-btn" onclick="doLogin()">Войти</button>
+</div>
+<h2 style="margin-top:20px">Регистрация</h2>
+<div class="stack">
+<input class="input" id="reg-login" placeholder="Логин">
+<input class="input" id="reg-pass" type="password" placeholder="Пароль">
+<input class="input" id="reg-age" type="number" placeholder="Возраст" min="1" max="120">
+<button class="pay-btn warn" onclick="doRegister()">Зарегистрироваться</button>
+</div>
+<div id="auth-status" class="status-line"></div>
 </div>
 </section>
 <aside>
@@ -102,6 +138,7 @@ aside{position:sticky;top:20px;align-self:start}
 <div id="cart-items" class="stack"></div>
 <div class="cart-total"><span>Итого:</span><span id="cart-total">0 р.</span></div>
 <button class="pay-btn" id="pay-btn" onclick="checkout()" disabled>Оплатить</button>
+<div class="status-line" id="pay-hint"></div>
 </section>
 <section style="margin-top:16px">
 <h2>Статус робота</h2>
@@ -113,7 +150,6 @@ aside{position:sticky;top:20px;align-self:start}
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const state={menus:{},cart:[],user:null,admin:false};
 const MENUS={
 shaverma:{"Шаурма классическая":250,"Шаурма с сыром":300,"Шаурма с грибами":320,"Шаурма острая":280,"Мини-шаурма":150},
 fastfud:{"Картошка Фри":50,"Нагетсы":50,"Сырные шарики":75},
@@ -121,6 +157,23 @@ drinks:{"Добрый Кола":75,"Добрый Спрайт":75,"Вода Не
 kids:{"Мини-шаурма":150,"Мини-Картошка Фри":25,"Мини-Нагетсы":25,"Мини-Сырные шарики":37}
 };
 const INGREDIENTS={"лаваш":5,"соус":5,"сыр":3,"грибы":3};
+const ADMIN={login:"yarikberkenev",password:"12345"};
+const state={cart:[],user:null,admin:false};
+let USERS=JSON.parse(localStorage.getItem("users")||"{}");
+const LS_THEME="shaurma_theme";
+function applyTheme(){
+const t=localStorage.getItem(LS_THEME)||"dark";
+document.documentElement.setAttribute("data-theme",t);
+}
+function setTheme(t){
+localStorage.setItem(LS_THEME,t);
+applyTheme();
+toast("Тема: "+(t==="dark"?"тёмная":"светлая"));
+}
+function saveUsers(){localStorage.setItem("users",JSON.stringify(USERS));}
+function sha256(text){
+return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join(""));
+}
 function hasIngredients(name){
 const n=name.toLowerCase();
 if(n.includes("кола")||n.includes("спрайт")||n.includes("вода")||n.includes("чай")||n.includes("морс"))return true;
@@ -136,7 +189,7 @@ const el=document.getElementById("menu-"+key);
 if(!el)continue;
 el.innerHTML="";
 for(const[name,price]of Object.entries(MENUS[key])){
-const ok=hasIngredients(name);
+const ok=hasIngredients(name)&&!!state.user;
 const div=document.createElement("div");
 div.className="card"+(ok?"":" disabled");
 div.innerHTML=`<div class="name">${name}</div><div class="price">${price} р.</div><div class="row"><button ${ok?"":"disabled"} onclick='addToCart(${JSON.stringify(name)},${price})'>В корзину</button></div>`;
@@ -145,6 +198,7 @@ el.appendChild(div);
 }
 }
 function addToCart(name,price){
+if(!state.user){toast("Сначала войдите в аккаунт",true);showTab("auth");return;}
 const found=state.cart.find(i=>i.name===name);
 if(found)found.qty++;
 else state.cart.push({name,price,qty:1});
@@ -171,22 +225,41 @@ div.innerHTML=`<span>${item.name} ×${item.qty}</span><span><b>${item.price*item
 box.appendChild(div);
 }
 document.getElementById("cart-total").textContent=total+" р.";
-document.getElementById("pay-btn").disabled=state.cart.length===0;
+const payBtn=document.getElementById("pay-btn");
+payBtn.disabled=state.cart.length===0||!state.user;
+document.getElementById("pay-hint").textContent=state.user?"":"Войдите, чтобы заказать";
 }
-function checkout(){
+async function checkout(){
+if(!state.user){toast("Войдите в аккаунт",true);showTab("auth");return;}
 if(state.cart.length===0)return;
-let total=state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+const total=state.cart.reduce((s,i)=>s+i.price*i.qty,0);
+const hasCard=!!(USERS[state.user]&&USERS[state.user].card);
+let method;
+if(hasCard){
+const useCard=confirm("Оплатить привязанной картой?\n\nOK — картой\nОтмена — наличными");
+method=useCard?"card_saved":"cash";
+}else{
+const payCard=confirm("Оплатить картой?\n\nOK — картой\nОтмена — наличными");
+method=payCard?"card":"cash";
+}
+if(method==="cash"){
+const cash=parseFloat(prompt("Сумма наличными:"));
+if(isNaN(cash)||cash<total){toast("Недостаточно средств",true);return;}
+toast("Сдача: "+(cash-total)+" р.");
+}
+if(method==="card")toast("Оплата картой прошла");
+if(method==="card_saved")toast("Оплата привязанной картой прошла");
 const orders=JSON.parse(localStorage.getItem("orders")||"[]");
-orders.push({time:new Date().toLocaleString("ru-RU"),user:state.user||"гость",items:state.cart.map(i=>({...i})),total});
+orders.push({time:new Date().toLocaleString("ru-RU"),user:state.user,items:state.cart.map(i=>({...i})),total,method});
 localStorage.setItem("orders",JSON.stringify(orders));
 state.cart=[];
 renderCart();
-toast("Оплата прошла! Заказ принят.");
-document.getElementById("robot-status").textContent="Готовит заказ...";
-setTimeout(()=>{document.getElementById("robot-status").textContent="Ожидает заказа";},3000);
 const done=parseInt(localStorage.getItem("robot_done")||"0")+1;
 localStorage.setItem("robot_done",done);
 document.getElementById("robot-done").textContent="✅ Выполнено: "+done;
+document.getElementById("robot-status").textContent="Готовит заказ...";
+setTimeout(()=>document.getElementById("robot-status").textContent="Ожидает заказа",3000);
+toast("Заказ принят!");
 }
 function toast(msg,err=false){
 const t=document.getElementById("toast");
@@ -195,87 +268,176 @@ t.className="toast show"+(err?" err":"");
 clearTimeout(t._t);
 t._t=setTimeout(()=>t.className="toast",2500);
 }
+function updateNav(){
+document.getElementById("nav-auth").classList.toggle("hidden",!!state.user);
+document.getElementById("nav-logout").classList.toggle("hidden",!state.user);
+document.getElementById("nav-orders").classList.toggle("hidden",!state.user);
+document.getElementById("nav-settings").classList.toggle("hidden",!state.user);
+document.getElementById("nav-admin").classList.toggle("hidden",!state.admin);
+}
 function showTab(name){
-for(const t of["menu","orders","profile","admin"]){
-document.getElementById("tab-"+t).classList.toggle("hidden",t!==name);
+if(!state.user&&(name==="orders"||name==="settings"||name==="admin")){
+toast("Сначала войдите",true);
+name="auth";
+}
+for(const t of["menu","orders","settings","admin","auth"]){
+const el=document.getElementById("tab-"+t);
+if(el)el.classList.toggle("hidden",t!==name);
 }
 if(name==="orders")renderOrders();
-if(name==="profile")updateProfileStatus();
+if(name==="auth")updateAuthStatus();
+updateNav();
 }
 function renderOrders(){
 const box=document.getElementById("orders-list");
-const orders=JSON.parse(localStorage.getItem("orders")||"[]").slice(-5).reverse();
+const orders=JSON.parse(localStorage.getItem("orders")||"[]").filter(o=>o.user===state.user).slice(-5).reverse();
 if(orders.length===0){box.innerHTML='<div class="status-line">Заказов пока нет</div>';return;}
 box.innerHTML="";
 for(const o of orders){
 const div=document.createElement("div");
 div.className="card";
-div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.user}</span></div>`+o.items.map(i=>`<div class="status-line">${i.name} ×${i.qty} = ${i.price*i.qty} р.</div>`).join("")+`<div class="price" style="margin-top:6px">Итого: ${o.total} р.</div>`;
+div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.method||"cash"}</span></div>`+o.items.map(i=>`<div class="status-line">${i.name} ×${i.qty} = ${i.price*i.qty} р.</div>`).join("")+`<div class="price" style="margin-top:6px">Итого: ${o.total} р.</div>`;
 box.appendChild(div);
 }
 }
-async function sha256(text){
-const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
-return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+function updateAuthStatus(){
+const s=document.getElementById("auth-status");
+s.textContent=state.user?`Вошли как ${state.user}${state.admin?" (админ)":""}`:"Не авторизованы";
 }
-const ADMIN_HASH="8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918";
-async function doAdminLogin(){
-const login=document.getElementById("adm-login").value.trim();
-const pass=document.getElementById("adm-pass").value;
-const userHash=await sha256(login+":"+pass);
-if(userHash===ADMIN_HASH||(login==="yarikberkenev"&&pass==="12345")){
-state.admin=true;
-document.getElementById("adm-status").textContent="✅ Админ вошёл";
-toast("Админ-доступ получен");
-}else{
-document.getElementById("adm-status").textContent="❌ Неверные данные";
-toast("Неверный логин или пароль",true);
-}
-}
-function doLogin(){
-const login=document.getElementById("prof-login").value.trim();
-const pass=document.getElementById("prof-pass").value;
+async function doLogin(){
+const login=document.getElementById("auth-login").value.trim();
+const pass=document.getElementById("auth-pass").value;
 if(!login||!pass){toast("Заполните поля",true);return;}
+if(login===ADMIN.login&&pass===ADMIN.password){
 state.user=login;
-const users=JSON.parse(localStorage.getItem("users")||"{}");
-if(users[login]&&users[login].passHash===sha256Sync(pass)){
-updateProfileStatus();
+state.admin=true;
+if(!USERS[login]){USERS[login]={age:null,phone:"",email:"",card:""};saveUsers();}
+toast("Админ-доступ получен");
+updateAuthStatus();
+updateNav();
+renderMenu();
+showTab("admin");
+return;
+}
+if(!USERS[login]){toast("Нет такого пользователя",true);return;}
+const hash=await sha256(pass);
+if(USERS[login].passHash!==hash){toast("Неверный пароль",true);return;}
+state.user=login;
+state.admin=false;
 toast(`Добро пожаловать, ${login}!`);
-}else{
-toast("Неверный логин или пароль",true);
+updateAuthStatus();
+updateNav();
+renderMenu();
+showTab("menu");
 }
-}
-function doRegister(){
-const login=document.getElementById("prof-login").value.trim();
-const pass=document.getElementById("prof-pass").value;
-const age=parseInt(document.getElementById("prof-age").value);
+async function doRegister(){
+const login=document.getElementById("reg-login").value.trim();
+const pass=document.getElementById("reg-pass").value;
+const age=parseInt(document.getElementById("reg-age").value);
 if(!login||!pass||!age){toast("Заполните все поля",true);return;}
-const users=JSON.parse(localStorage.getItem("users")||"{}");
-if(users[login]){toast("Логин занят",true);return;}
-users[login]={passHash:sha256Sync(pass),age};
-localStorage.setItem("users",JSON.stringify(users));
-toast("Регистрация успешна");
+if(login===ADMIN.login){toast("Это имя занято",true);return;}
+if(USERS[login]){toast("Логин занят",true);return;}
+const hash=await sha256(pass);
+USERS[login]={passHash:hash,age,phone:"",email:"",card:""};
+saveUsers();
+toast("Регистрация успешна, войдите");
 }
-function sha256Sync(text){
-let h=0;
-for(let i=0;i<text.length;i++){h=((h<<5)-h+text.charCodeAt(i))|0;}
-return h.toString(16);
+function logout(){
+state.user=null;
+state.admin=false;
+state.cart=[];
+renderCart();
+renderMenu();
+updateNav();
+showTab("menu");
+toast("Вы вышли");
 }
-function updateProfileStatus(){
-const s=document.getElementById("prof-status");
-if(!state.user){s.textContent="Не авторизованы";return;}
-const users=JSON.parse(localStorage.getItem("users")||"{}");
-const age=users[state.user]?.age;
-s.textContent=`Вошли как ${state.user}${age?" | возраст: "+age:""}`;
+function requireLogin(){
+if(!state.user){toast("Войдите в аккаунт",true);showTab("auth");return false;}
+return true;
+}
+function changeUsername(){
+if(!requireLogin())return;
+const nn=document.getElementById("set-login").value.trim();
+if(!nn){toast("Введите имя",true);return;}
+if(USERS[nn]){toast("Имя занято",true);return;}
+USERS[nn]=USERS[state.user];
+delete USERS[state.user];
+saveUsers();
+const orders=JSON.parse(localStorage.getItem("orders")||"[]");
+for(const o of orders)if(o.user===state.user)o.user=nn;
+localStorage.setItem("orders",JSON.stringify(orders));
+state.user=nn;
+toast("Имя изменено");
+}
+function savePhone(){
+if(!requireLogin())return;
+const v=document.getElementById("set-phone").value.trim();
+if(!v){toast("Введите телефон",true);return;}
+USERS[state.user].phone=v;
+saveUsers();
+toast("Телефон сохранён");
+}
+function saveEmail(){
+if(!requireLogin())return;
+const v=document.getElementById("set-email").value.trim();
+if(!v||!v.includes("@")){toast("Введите корректную почту",true);return;}
+USERS[state.user].email=v;
+saveUsers();
+toast("Почта сохранена");
+}
+function saveCard(){
+if(!requireLogin())return;
+const raw=document.getElementById("set-card").value.trim();
+const digits=raw.replace(/\D/g,"");
+if(digits.length<12){toast("Номер карты слишком короткий",true);return;}
+USERS[state.user].card=digits;
+saveUsers();
+toast("Карта привязана: ****"+digits.slice(-4));
+}
+function deleteAccount(){
+if(!requireLogin())return;
+if(state.admin){toast("Нельзя удалить админа",true);return;}
+if(!confirm("Точно удалить аккаунт?"))return;
+delete USERS[state.user];
+saveUsers();
+logout();
+toast("Аккаунт удалён");
 }
 function doRestock(){
 INGREDIENTS["лаваш"]=5;INGREDIENTS["соус"]=5;INGREDIENTS["сыр"]=3;INGREDIENTS["грибы"]=3;
 renderMenu();
 toast("Ингредиенты пополнены");
-document.getElementById("adm-status").textContent="✅ Запасы обновлены";
 }
+function showAllUsers(){
+if(!state.admin){toast("Только админ",true);return;}
+const out=document.getElementById("admin-out");
+out.innerHTML="";
+for(const[name,info]of Object.entries(USERS)){
+const masked=info.card?("*".repeat(Math.max(0,info.card.length-4))+info.card.slice(-4)):"—";
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<div><b>${name}</b> <span class="badge">${info.role||"user"}</span></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
+out.appendChild(div);
+}
+}
+function showAllOrders(){
+if(!state.admin){toast("Только админ",true);return;}
+const out=document.getElementById("admin-out");
+out.innerHTML="";
+const orders=JSON.parse(localStorage.getItem("orders")||"[]").slice(-10).reverse();
+if(orders.length===0){out.innerHTML='<div class="status-line">Заказов нет</div>';return;}
+for(const o of orders){
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.user}</span> <span class="badge">${o.method||"cash"}</span></div>`+o.items.map(i=>`<div class="status-line">${i.name} ×${i.qty}</div>`).join("")+`<div class="price">Итого: ${o.total} р.</div>`;
+out.appendChild(div);
+}
+}
+applyTheme();
 renderMenu();
 renderCart();
+updateNav();
 document.getElementById("robot-done").textContent="✅ Выполнено: "+(localStorage.getItem("robot_done")||0);
 </script>
 </body>
