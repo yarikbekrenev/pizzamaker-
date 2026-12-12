@@ -35,6 +35,13 @@ def handle_restock():
 def handle_login():
     login_name = input("Введите логин: ")
     password = input("Введите пароль: ")
+    if model.is_admin_login(login_name, password):
+        ok, msg = model.admin_login(login_name, password)
+        if ok:
+            model.set_current_login(login_name)
+            view.show_message(msg)
+            view.show_message("Доступна админка в меню (пункт 9)")
+            return
     ok, msg = model.login(login_name, password)
     if ok:
         model.set_current_login(login_name)
@@ -58,30 +65,13 @@ def handle_register():
 def handle_auth_menu():
     print("1. Войти")
     print("2. Зарегистрироваться")
-    print("3. Войти как администратор")
     sub = input("Выбор: ")
     if sub == "1":
         handle_login()
     elif sub == "2":
         handle_register()
-    elif sub == "3":
-        handle_admin_login()
     else:
         view.show_error("Неверный выбор.")
-
-def handle_admin_login():
-    login_name = input("Админ-логин: ")
-    password = input("Админ-пароль: ")
-    ok, msg = model.admin_login(login_name, password)
-    if ok:
-        model.set_current_login(login_name)
-        model.login_users.setdefault(login_name, {
-            "password_hash": model._hash_password(password),
-            "age": 99, "role": "admin"
-        })
-        view.show_message(msg)
-    else:
-        view.show_error(msg)
 
 @view.check_password
 def handle_show_profile():
@@ -90,7 +80,10 @@ def handle_show_profile():
         view.show_error("войдите в аккаунт, чтобы посмотреть профиль")
         return
     age = model.get_user_age(username)
-    view.show_profile(username, age)
+    phone = model.get_user_phone(username)
+    email = model.get_user_email(username)
+    card = model.get_user_card_masked(username)
+    view.show_profile(username, age, phone, email, card)
     change = input("хотите изменить возраст? (да/нет): ").strip().lower()
     if change in ("да", "д", "yes", "y"):
         age_raw = input("введите новый возраст: ")
@@ -138,6 +131,7 @@ def collect_order_from_menu(menu_dict, title):
             view.show_error("Нет такой позиции.")
     return order
 
+@view.require_auth
 @view.print_receipt
 def handle_order():
     user_age = model.get_user_age(model.get_current_login())
@@ -173,7 +167,16 @@ def handle_order():
     view.show_order(full_order, total, model.get_current_login())
 
     print(f"\nСумма к оплате: {total} р.")
-    method_pay = input("Способ оплаты (1 - наличные, 2 - карта): ")
+    username = model.get_current_login()
+    has_card = model.has_card(username)
+    if has_card:
+        print("1. Наличные")
+        print("2. Карта (новая)")
+        print("3. Привязанная карта (" + model.get_user_card_masked(username) + ")")
+    else:
+        print("1. Наличные")
+        print("2. Карта")
+    method_pay = input("Способ оплаты: ")
 
     pay_true = False
     if method_pay == "1":
@@ -193,11 +196,14 @@ def handle_order():
     elif method_pay == "2":
         view.show_message("Оплата картой прошла успешно.")
         pay_true = True
+    elif method_pay == "3" and has_card:
+        view.show_message("Оплата привязанной картой прошла успешно.")
+        pay_true = True
     else:
         view.show_error("Неверный способ оплаты.")
 
     if pay_true:
-        model.save_order(model.get_current_login(), full_order, total)
+        model.save_order(username, full_order, total)
         view.show_message("Заказ принят! Робот приступает к работе.")
         return True
     view.show_error("Оплата не прошла. Заказ отменён.")
@@ -212,9 +218,93 @@ def handle_show_full_menu():
         model.get_available_menu(model.drinks_menu)
     )
 
+def handle_settings():
+    while True:
+        print("\n=== НАСТРОЙКИ ===")
+        print("1. Настройки аккаунта")
+        print("2. Настройки сайта")
+        print("0. Назад")
+        c = input("выбор: ")
+        if c == "0":
+            break
+        elif c == "1":
+            handle_account_settings()
+        elif c == "2":
+            handle_site_settings()
+        else:
+            view.show_error("неверный пункт")
+
+def handle_account_settings():
+    username = model.get_current_login()
+    if not username:
+        view.show_error("войдите в аккаунт")
+        return
+    while True:
+        print("\n--- АККАУНТ ---")
+        print(f"Логин: {username}")
+        print("1. Сменить имя пользователя")
+        print("2. Добавить / изменить телефон")
+        print("3. Добавить / изменить почту")
+        print("4. Привязать карту")
+        print("5. Удалить аккаунт")
+        print("0. Назад")
+        c = input("выбор: ")
+        if c == "0":
+            break
+        elif c == "1":
+            new_name = input("Новое имя: ").strip()
+            ok, msg = model.change_username(username, new_name)
+            if ok:
+                model.set_current_login(new_name)
+                username = new_name
+                view.show_message(msg)
+            else:
+                view.show_error(msg)
+        elif c == "2":
+            phone = input("Телефон: ").strip()
+            ok, msg = model.set_user_phone(username, phone)
+            view.show_message(msg) if ok else view.show_error(msg)
+        elif c == "3":
+            email = input("Почта: ").strip()
+            ok, msg = model.set_user_email(username, email)
+            view.show_message(msg) if ok else view.show_error(msg)
+        elif c == "4":
+            card = input("Номер карты: ").strip()
+            ok, msg = model.set_user_card(username, card)
+            view.show_message(msg) if ok else view.show_error(msg)
+        elif c == "5":
+            confirm = input("Точно удалить аккаунт? (да/нет): ").strip().lower()
+            if confirm in ("да", "д", "yes", "y"):
+                ok, msg = model.delete_user(username)
+                if ok:
+                    model.set_current_login(None)
+                    view.show_message(msg)
+                    return
+                else:
+                    view.show_error(msg)
+        else:
+            view.show_error("неверный пункт")
+
+def handle_site_settings():
+    while True:
+        print("\n--- САЙТ ---")
+        print("1. Сменить тему (светлая / тёмная)")
+        print("0. Назад")
+        c = input("выбор: ")
+        if c == "0":
+            break
+        elif c == "1":
+            theme = input("Тема (light/dark): ").strip().lower()
+            if theme in ("light", "dark"):
+                view.show_message(f"Тема изменена на {theme}")
+            else:
+                view.show_error("неверная тема")
+        else:
+            view.show_error("неверный пункт")
+
 def handle_admin_panel():
     user = model.get_current_login()
-    if not user or model.login_users.get(user, {}).get("role") != "admin":
+    if not user or model.get_user_role(user) != "admin":
         view.show_error("доступ только для администратора")
         return
     while True:
@@ -230,6 +320,9 @@ def handle_admin_panel():
         if c == "1":
             for name, info in model.login_users.items():
                 print(f" - {name} | возраст: {info.get('age')} | роль: {info.get('role')}")
+                print(f"   телефон: {model.get_user_phone(name) or '—'}")
+                print(f"   почта: {model.get_user_email(name) or '—'}")
+                print(f"   карта: {model.get_user_card_masked(name) or '—'}")
         elif c == "2":
             view.show_last_orders(model.load_orders()[::-1])
         elif c == "3":
@@ -262,7 +355,7 @@ def run_robot_mode():
 
 def is_admin() -> bool:
     user = model.get_current_login()
-    return bool(user and model.login_users.get(user, {}).get("role") == "admin")
+    return bool(user and model.get_user_role(user) == "admin")
 
 def run_restaurant():
     model.load_users()
@@ -287,6 +380,8 @@ def run_restaurant():
         elif menu == "7":
             handle_show_last_orders()
         elif menu == "8":
+            handle_settings()
+        elif menu == "9" and is_admin():
             handle_admin_panel()
         else:
             view.show_error("Неверный пункт меню.")
