@@ -29,3 +29,26 @@ def load_config() -> dict:
     encrypted = base64.b64decode(encoded)
     raw = _xor(encrypted, _derive_key())
     return json.loads(raw.decode("utf-8"))
+
+def encrypt_field(value: str) -> str:
+    if value is None or value == "":
+        return ""
+    raw = value.encode("utf-8")
+    sealed = _xor(raw, _derive_key())
+    return base64.b64encode(sealed).decode()
+
+def decrypt_field(value: str) -> str:
+    if not value:
+        return ""
+    try:
+        sealed = base64.b64decode(value.encode())
+        raw = _xor(sealed, _derive_key())
+        return raw.decode("utf-8")
+    except Exception:
+        return ""
+
+def mask_card(card: str) -> str:
+    digits = "".join(ch for ch in card if ch.isdigit())
+    if len(digits) < 4:
+        return "****"
+    return "*" * (len(digits) - 4) + digits[-4:]
