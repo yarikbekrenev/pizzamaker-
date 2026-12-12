@@ -3,12 +3,14 @@ import json
 import csv
 import time
 import hashlib
-from security import load_config
+from security import load_config, encrypt_field, decrypt_field, mask_card
 
 USERS_FILE = "users.csv"
 ORDERS_FILE = "orders.csv"
 MENUS_FILE = "menus.json"
 LOGS_FILE = "logs.txt"
+
+USERS_FIELDS = ["login", "password_hash", "age", "role", "phone", "email", "card"]
 
 def _default_menus():
     return {
@@ -88,11 +90,6 @@ robot_state = {
 
 AVAILABLE_TOPPINGS = ["сыр", "пепперони", "грибы"]
 
-INGREDIENT_REQUIREMENTS = {
-    "шаурма": {"лаваш": 1, "соус": 1},
-    "пицца": {"лаваш": 1, "соус": 1},
-}
-
 def ingredients_available_for(dish_name: str) -> bool:
     name_lower = dish_name.lower()
     if any(w in name_lower for w in ["кола", "спрайт", "вода", "чай", "морс"]):
@@ -161,11 +158,18 @@ def _hash_password(password: str) -> str:
 def save_users():
     try:
         with open(USERS_FILE, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(["login", "password_hash", "age", "role"])
+            writer = csv.DictWriter(f, fieldnames=USERS_FIELDS)
+            writer.writeheader()
             for name, info in login_users.items():
-                writer.writerow([name, info.get("password_hash", ""),
-                                 info.get("age", ""), info.get("role", "user")])
+                writer.writerow({
+                    "login": name,
+                    "password_hash": info.get("password_hash", ""),
+                    "age": info.get("age", ""),
+                    "role": info.get("role", "user"),
+                    "phone": info.get("phone", ""),
+                    "email": info.get("email", ""),
+                    "card": info.get("card", "")
+                })
         return True
     except Exception as e:
         print(f"не удалось сохранить пользователей: {e}")
@@ -181,9 +185,12 @@ def load_users():
             reader = csv.DictReader(f)
             for row in reader:
                 login_users[row["login"]] = {
-                    "password_hash": row["password_hash"],
-                    "age": int(row["age"]) if row["age"] else None,
-                    "role": row.get("role", "user")
+                    "password_hash": row.get("password_hash", ""),
+                    "age": int(row["age"]) if row.get("age") else None,
+                    "role": row.get("role", "user") or "user",
+                    "phone": row.get("phone", "") or "",
+                    "email": row.get("email", "") or "",
+                    "card": row.get("card", "") or ""
                 }
     except Exception as e:
         print(f"не удалось загрузить пользователей: {e}")
@@ -201,20 +208,39 @@ def register(login, password, age) -> tuple[bool, str]:
     login_users[login] = {
         "password_hash": _hash_password(password),
         "age": int(age),
-        "role": "user"
+        "role": "user",
+        "phone": "",
+        "email": "",
+        "card": ""
     }
     save_users()
     log_action(f"регистрация: {login}")
     return True, f"Вы {login} успешно зарегистрирован."
 
-def login(login, password) -> tuple[bool, str]:
-    if login in login_users and login_users[login]["password_hash"] == _hash_password(password):
-        return True, f"Добро пожаловать, {login}!"
+def login(login_name, password) -> tuple[bool, str]:
+    if login_name in login_users and login_users[login_name]["password_hash"] == _hash_password(password):
+        return True, f"Добро пожаловать, {login_name}!"
     return False, "Неверный логин или пароль."
 
-def admin_login(login, password) -> tuple[bool, str]:
+def is_admin_login(login_name, password) -> bool:
     cfg = load_config()
-    if login == cfg["admin_login"] and password == cfg["admin_password"]:
+    return login_name == cfg["admin_login"] and password == cfg["admin_password"]
+
+def admin_login(login_name, password) -> tuple[bool, str]:
+    if is_admin_login(login_name, password):
+        if login_name not in login_users:
+            login_users[login_name] = {
+                "password_hash": _hash_password(password),
+                "age": None,
+                "role": "admin",
+                "phone": "",
+                "email": "",
+                "card": ""
+            }
+            save_users()
+        else:
+            login_users[login_name]["role"] = "admin"
+            save_users()
         return True, "Добро пожаловать, администратор!"
     return False, "Неверные админские данные."
 
@@ -229,6 +255,85 @@ def get_user_age(username):
     if username is None:
         return None
     return login_users.get(username, {}).get("age")
+
+def change_username(old_name, new_name) -> tuple[bool, str]:
+    if old_name not in login_users:
+        return False, "Пользователь не найден"
+    if new_name in login_users:
+        return False, "Это имя уже занято"
+    if not new_name.strip():
+        return False, "Имя не может быть пустым"
+    info = login_users.pop(old_name)
+    login_users[new_name] = info
+    save_users()
+    orders = load_orders()
+    for o in orders:
+        if o["user"] == old_name:
+            o["user"] = new_name
+    _write_orders(orders)
+    return True, "Имя изменено"
+
+def set_user_phone(username, phone) -> tuple[bool, str]:
+    if username not in login_users:
+        return False, "Пользователь не найден"
+    login_users[username]["phone"] = encrypt_field(phone)
+    save_users()
+    return True, "Телефон сохранён"
+
+def set_user_email(username, email) -> tuple[bool, str]:
+    if username not in login_users:
+        return False, "Пользователь не найден"
+    login_users[username]["email"] = encrypt_field(email)
+    save_users()
+    return True, "Почта сохранена"
+
+def set_user_card(username, card) -> tuple[bool, str]:
+    if username not in login_users:
+        return False, "Пользователь не найден"
+    digits = "".join(ch for ch in card if ch.isdigit())
+    if len(digits) < 12:
+        return False, "Номер карты слишком короткий"
+    login_users[username]["card"] = encrypt_field(digits)
+    save_users()
+    return True, "Карта привязана"
+
+def get_user_phone(username) -> str:
+    if username not in login_users:
+        return ""
+    return decrypt_field(login_users[username].get("phone", ""))
+
+def get_user_email(username) -> str:
+    if username not in login_users:
+        return ""
+    return decrypt_field(login_users[username].get("email", ""))
+
+def get_user_card_raw(username) -> str:
+    if username not in login_users:
+        return ""
+    return decrypt_field(login_users[username].get("card", ""))
+
+def get_user_card_masked(username) -> str:
+    raw = get_user_card_raw(username)
+    if not raw:
+        return ""
+    return mask_card(raw)
+
+def has_card(username) -> bool:
+    return bool(get_user_card_raw(username))
+
+def delete_user(username) -> tuple[bool, str]:
+    if username not in login_users:
+        return False, "Пользователь не найден"
+    if login_users[username].get("role") == "admin":
+        return False, "Нельзя удалить администратора"
+    del login_users[username]
+    save_users()
+    return True, "Аккаунт удалён"
+
+def get_user_role(username) -> str:
+    if username is None:
+        return ""
+    return login_users.get(username, {}).get("role", "user")
 
 def save_order(username, order, total):
     try:
@@ -267,6 +372,18 @@ def load_orders() -> list:
     except Exception as e:
         print(f"не удалось загрузить заказы: {e}")
     return result
+
+def _write_orders(orders: list):
+    try:
+        with open(ORDERS_FILE, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["time", "user", "items", "total"])
+            for o in orders:
+                writer.writerow([o["time"], o["user"],
+                                 json.dumps(o["items"], ensure_ascii=False),
+                                 o["total"]])
+    except Exception as e:
+        print(f"не удалось перезаписать заказы: {e}")
 
 def get_user_orders(username) -> list:
     return [o for o in load_orders() if o["user"] == username]
