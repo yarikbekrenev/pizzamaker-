@@ -11,7 +11,7 @@ def show_welcome():
 
 @decor
 def show_main_menu(current_login, is_admin=False):
-    print("Это ресторан с названием - ДТВТДатоцаоржыфколпжло")
+    print("Ресторан - ДТВТДатоцаоржыфколпжло")
     if current_login is None:
         print("Вы не авторизованы")
     else:
@@ -49,14 +49,6 @@ def show_status(state):
 def ask_menu_choice():
     return input("Ваш выбор - ").strip()
 
-def ask_toppings(available_toppings):
-    print(f"Доступные топинги - {', '.join(available_toppings)}\n"
-          f"Введите нужные ингредиенты через запятую или нажмите enter")
-    raw_input = input("> ").strip().lower()
-    if not raw_input:
-        return []
-    return [item.strip() for item in raw_input.split(",")]
-
 def show_message(message):
     print(f"[ИНФО] - {message}")
 
@@ -74,13 +66,16 @@ def show_menu_category(title, menu_dict):
         print("  (нет доступных позиций — закончились ингредиенты)")
         print("0. Вернуться назад")
         return
-    for i, (name, price) in enumerate(menu_dict.items(), start=1):
-        print(f"{i}. {name} - {price} р.")
+    for i, (name, info) in enumerate(menu_dict.items(), start=1):
+        recipe_str = ", ".join(f"{k}:{v}" for k, v in info["recipe"].items()) if info["recipe"] else "—"
+        print(f"{i}. {info['img']} {name} - {info['price']} р. (нужно: {recipe_str})")
     print("0. Вернуться назад")
 
-def show_full_menu(shaurma_menu, fastfud_menu, drinks_menu):
-    show_menu_category("Шаурма", shaurma_menu)
+def show_full_menu(adult_shaurma, kids_shaurma, fastfud_menu, kids_fastfud_menu, drinks_menu):
+    show_menu_category("Шаурма (взрослая)", adult_shaurma)
+    show_menu_category("Шаурма (детская)", kids_shaurma)
     show_menu_category("Фастфуд", fastfud_menu)
+    show_menu_category("Фастфуд (детский)", kids_fastfud_menu)
     show_menu_category("Напитки", drinks_menu)
 
 def show_order(order, total, username):
