@@ -105,7 +105,7 @@ def handle_show_last_orders():
     orders = model.get_last_orders(5)
     view.show_last_orders(orders)
 
-def collect_order_from_menu(menu_dict, title):
+def collect_order_from_menu(menu_dict, title, is_shaurma=False):
     order = []
     keys = list(menu_dict.keys())
     while True:
@@ -121,11 +121,24 @@ def collect_order_from_menu(menu_dict, title):
         idx = int(choice) - 1
         if 0 <= idx < len(keys):
             name = keys[idx]
-            quanity = input(f"Сколько порций '{name}'? ")
+            price = menu_dict[name]
+            
+            if is_shaurma:
+                print("\nВыберите размер шаурмы:")
+                print("1. 300 г (стандартный)")
+                print("2. 400 г (+50 руб.)")
+                size_choice = input("Размер (1/2): ")
+                if size_choice == "2":
+                    name += " (400 г)"
+                    price += 50
+                else:
+                    name += " (300 г)"
+            
+            quanity = input(f"Сколько порций? ")
             if not quanity.isdigit():
                 view.show_error("Введите число!")
                 continue
-            order.append((name, menu_dict[name], int(quanity)))
+            order.append((name, price, int(quanity)))
             view.show_message(f"Добавлено: {name} x{quanity}")
         else:
             view.show_error("Нет такой позиции.")
@@ -134,30 +147,11 @@ def collect_order_from_menu(menu_dict, title):
 @view.require_auth
 @view.print_receipt
 def handle_order():
-    user_age = model.get_user_age(model.get_current_login())
-
-    if user_age is not None and user_age < 12:
-        view.show_message("вам меньше 12 лет — открыто детское меню")
-        who = "2"
-    else:
-        print("\nКто будет заказывать?")
-        print("1. Взрослый")
-        print("2. Ребёнок (детское меню)")
-        who = input("выбор: ")
-
+    print("\nМеню:")
     full_order = []
-
-    if who == "1":
-        full_order += collect_order_from_menu(model.get_available_menu(model.pizza_menu), "Шаурма")
-        full_order += collect_order_from_menu(model.get_available_menu(model.fastfud_menu), "Фастфуд")
-        full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
-    elif who == "2":
-        full_order += collect_order_from_menu(model.get_available_menu(model.kids_menu), "Детское меню")
-        full_order += collect_order_from_menu(model.get_available_menu(model.kids_fastfud_menu), "Детский фастфуд")
-        full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
-    else:
-        view.show_error("Неверный выбор.")
-        return False
+    full_order += collect_order_from_menu(model.get_available_menu(model.shaurma_menu), "Шаурма", is_shaurma=True)
+    full_order += collect_order_from_menu(model.get_available_menu(model.fastfud_menu), "Фастфуд")
+    full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
 
     if not full_order:
         view.show_error("Заказ пуст.")
@@ -211,10 +205,8 @@ def handle_order():
 
 def handle_show_full_menu():
     view.show_full_menu(
-        model.get_available_menu(model.pizza_menu),
+        model.get_available_menu(model.shaurma_menu),
         model.get_available_menu(model.fastfud_menu),
-        model.get_available_menu(model.kids_menu),
-        model.get_available_menu(model.kids_fastfud_menu),
         model.get_available_menu(model.drinks_menu)
     )
 
