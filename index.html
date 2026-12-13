@@ -8,17 +8,18 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#12141a;--card:#1b1e27;--panel:#22262f;--line:#2d323f;--txt:#e8e8ea;--muted:#888;--accent:#e67e22;--ok:#27ae60;--err:#c0392b}
 [data-theme="light"]{--bg:#f5f5f7;--card:#fff;--panel:#f0f0f3;--line:#d8d8de;--txt:#1a1a1f;--muted:#666;--accent:#d35400}
-body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;transition:.2s}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;transition:.2s;display:flex;flex-direction:column}
 header{background:linear-gradient(135deg,#c0392b,#e67e22);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 header h1{font-size:20px;color:#fff;letter-spacing:.5px}
 header nav{display:flex;gap:8px;flex-wrap:wrap}
 header button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;transition:.2s}
 header button:hover{background:rgba(255,255,255,.3)}
 header .hidden{display:none}
-main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:1fr 340px;gap:20px}
+main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:1fr 340px;gap:20px;width:100%;flex:1}
 @media(max-width:820px){main{grid-template-columns:1fr}}
 section{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
 h2{font-size:15px;margin-bottom:14px;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+
 .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
 .card:hover{border-color:var(--accent);transform:translateY(-2px)}
@@ -29,6 +30,7 @@ h2{font-size:15px;margin-bottom:14px;color:var(--accent);text-transform:uppercas
 .card button:hover{filter:brightness(1.1)}
 .card.disabled{opacity:.4;pointer-events:none;position:relative}
 .card.disabled::after{content:"нет ингредиентов";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:10px;font-size:12px;color:#f39c12}
+
 aside{position:sticky;top:20px;align-self:start}
 .cart-item{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .cart-total{margin-top:12px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;color:var(--ok)}
@@ -37,20 +39,42 @@ aside{position:sticky;top:20px;align-self:start}
 .pay-btn:disabled{background:#444;cursor:not-allowed;color:#888}
 .pay-btn.warn{background:var(--accent)}
 .pay-btn.danger{background:var(--err)}
-.input{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:8px 10px;width:100%;font-size:14px}
+.pay-btn.neutral{background:#4f545c}
+
+.input{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:10px 12px;width:100%;font-size:14px;transition:.2s}
 .input:focus{outline:none;border-color:var(--accent)}
 .stack{display:flex;flex-direction:column;gap:10px}
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
-.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#fff;padding:12px 18px;border-radius:8px;opacity:0;transform:translateY(20px);transition:.3s;font-size:14px;z-index:99;max-width:320px}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#fff;padding:12px 18px;border-radius:8px;opacity:0;transform:translateY(20px);transition:.3s;font-size:14px;z-index:99;max-width:320px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.err{background:var(--err)}
 .badge{display:inline-block;background:var(--panel);color:var(--accent);font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px}
 .hidden{display:none}
 .status-line{font-size:13px;color:var(--muted);margin-top:6px}
-.settings-block{margin-bottom:20px}
-.settings-block h3{font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+
+.discord-settings{display:flex;height:100%;min-height:500px;gap:20px;margin-top:20px;align-items:flex-start}
+@media(max-width:600px){.discord-settings{flex-direction:column}}
+.ds-sidebar{width:220px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.ds-sidebar-item{padding:10px 14px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--muted);transition:.15s;display:flex;align-items:center;gap:8px}
+.ds-sidebar-item:hover{background:var(--panel);color:var(--txt)}
+.ds-sidebar-item.active{background:var(--panel);color:var(--txt);font-weight:500}
+.ds-content{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.ds-section-title{font-size:18px;font-weight:600;margin-bottom:20px;color:var(--txt);border-bottom:1px solid var(--line);padding-bottom:12px}
+.ds-form-group{margin-bottom:16px}
+.ds-label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.ds-card-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+
+.size-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.size-modal.show{display:flex}
+.size-modal-content{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.size-modal-title{font-size:18px;font-weight:600;margin-bottom:16px;text-align:center}
+.size-options{display:flex;gap:12px;margin-bottom:20px}
+.size-option{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:.15s}
+.size-option:hover{border-color:var(--accent)}
+.size-option.selected{border-color:var(--accent);background:rgba(230,126,34,.1)}
+.size-option .size-title{font-weight:600;font-size:16px}
+.size-option .size-price{font-size:13px;color:var(--muted);margin-top:4px}
+.size-option .size-price b{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -66,63 +90,96 @@ aside{position:sticky;top:20px;align-self:start}
 </nav>
 </header>
 <main>
-<section id="content">
-<div id="tab-menu">
+<section id="content" style="grid-column:1/-1; display:flex; gap:20px; align-items:flex-start; padding:0; background:none; border:none;">
+<div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:20px;">
+<div id="tab-menu" class="card" style="padding:18px">
 <h2>Шаурма</h2>
-<div class="menu-grid" id="menu-shaverma"></div>
+<div class="menu-grid" id="menu-shaurma"></div>
 <h2 style="margin-top:20px">Фастфуд</h2>
 <div class="menu-grid" id="menu-fastfud"></div>
 <h2 style="margin-top:20px">Напитки</h2>
 <div class="menu-grid" id="menu-drinks"></div>
-<h2 style="margin-top:20px">Детское меню</h2>
-<div class="menu-grid" id="menu-kids"></div>
 </div>
-<div id="tab-orders" class="hidden">
+
+<div id="tab-orders" class="card hidden" style="padding:18px">
 <h2>Последние 5 заказов</h2>
 <div id="orders-list" class="stack"></div>
 </div>
-<div id="tab-settings" class="hidden">
-<h2>Настройки аккаунта</h2>
-<div class="settings-block">
-<div class="stack">
-<input class="input" id="set-login" placeholder="Новое имя пользователя">
-<button class="pay-btn warn" onclick="changeUsername()">Сменить имя</button>
-<input class="input" id="set-phone" placeholder="Телефон">
-<button class="pay-btn" onclick="savePhone()">Сохранить телефон</button>
-<input class="input" id="set-email" placeholder="Почта">
-<button class="pay-btn" onclick="saveEmail()">Сохранить почту</button>
-<input class="input" id="set-card" placeholder="Номер карты">
-<button class="pay-btn" onclick="saveCard()">Привязать карту</button>
-<button class="pay-btn danger" onclick="deleteAccount()">Удалить аккаунт</button>
+
+<div id="tab-settings" class="card hidden" style="padding:18px">
+<h2>Настройки</h2>
+<div class="discord-settings">
+<div class="ds-sidebar">
+<div class="ds-sidebar-item active" data-ds="account">👤 Учётная запись</div>
+<div class="ds-sidebar-item" data-ds="site">🎨 Настройки сайта</div>
+</div>
+<div class="ds-content">
+<div id="ds-account">
+<div class="ds-section-title">Информация об учётной записи</div>
+<div class="ds-form-group">
+<label class="ds-label">Имя пользователя</label>
+<div class="ds-card-row">
+<input class="input" id="set-login" placeholder="Новое имя">
+<button class="pay-btn warn" style="width:auto;margin:0;white-space:nowrap" onclick="changeUsername()">Сменить</button>
 </div>
 </div>
-<h2 style="margin-top:20px">Настройки сайта</h2>
-<div class="settings-block">
-<div class="stack">
-<div style="display:flex;gap:8px">
-<button class="pay-btn warn" onclick="setTheme('dark')">Тёмная тема</button>
-<button class="pay-btn warn" onclick="setTheme('light')">Светлая тема</button>
+<div class="ds-form-group">
+<label class="ds-label">Телефон</label>
+<div class="ds-card-row">
+<input class="input" id="set-phone" placeholder="+7 (999) 999-99-99">
+<button class="pay-btn" style="width:auto;margin:0;white-space:nowrap" onclick="savePhone()">Сохранить</button>
+</div>
+</div>
+<div class="ds-form-group">
+<label class="ds-label">Почта</label>
+<div class="ds-card-row">
+<input class="input" id="set-email" placeholder="example@mail.ru">
+<button class="pay-btn" style="width:auto;margin:0;white-space:nowrap" onclick="saveEmail()">Сохранить</button>
+</div>
+</div>
+<div class="ds-form-group">
+<label class="ds-label">Банковская карта</label>
+<div class="ds-card-row">
+<input class="input" id="set-card" placeholder="0000 0000 0000 0000">
+<button class="pay-btn" style="width:auto;margin:0;white-space:nowrap" onclick="saveCard()">Привязать</button>
+</div>
+</div>
+<div class="ds-section-title" style="color:var(--err);border-color:var(--err);margin-top:32px">Удаление аккаунта</div>
+<button class="pay-btn danger" style="width:auto;margin-top:0" onclick="deleteAccount()">Удалить аккаунт</button>
+</div>
+
+<div id="ds-site" class="hidden">
+<div class="ds-section-title">Настройки сайта</div>
+<div class="ds-form-group">
+<label class="ds-label">Тема оформления</label>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button class="pay-btn neutral" onclick="setTheme('dark')">Тёмная тема</button>
+<button class="pay-btn neutral" onclick="setTheme('light')">Светлая тема</button>
 </div>
 </div>
 </div>
 </div>
-<div id="tab-admin" class="hidden">
+</div>
+</div>
+
+<div id="tab-admin" class="card hidden" style="padding:18px">
 <h2>Админ-панель</h2>
 <div class="stack">
 <button class="pay-btn" onclick="doRestock()">Пополнить ингредиенты</button>
 <button class="pay-btn warn" onclick="showAllUsers()">Показать всех пользователей</button>
 <button class="pay-btn warn" onclick="showAllOrders()">Показать все заказы</button>
-<div id="admin-out" class="stack"></div>
+<div id="admin-out" class="stack" style="margin-top:16px"></div>
 </div>
 </div>
-<div id="tab-auth" class="hidden">
+
+<div id="tab-auth" class="card hidden" style="padding:18px">
 <h2>Вход</h2>
-<div class="stack">
+<div class="stack" style="margin-bottom:20px">
 <input class="input" id="auth-login" placeholder="Логин">
 <input class="input" id="auth-pass" type="password" placeholder="Пароль">
 <button class="pay-btn" onclick="doLogin()">Войти</button>
 </div>
-<h2 style="margin-top:20px">Регистрация</h2>
+<h2>Регистрация</h2>
 <div class="stack">
 <input class="input" id="reg-login" placeholder="Логин">
 <input class="input" id="reg-pass" type="password" placeholder="Пароль">
@@ -131,36 +188,61 @@ aside{position:sticky;top:20px;align-self:start}
 </div>
 <div id="auth-status" class="status-line"></div>
 </div>
-</section>
-<aside>
-<section>
+</div>
+
+<aside style="width:340px;flex-shrink:0" class="hidden-mobile">
+<div class="card" style="padding:18px;margin-bottom:20px">
 <h2>🛒 Корзина</h2>
 <div id="cart-items" class="stack"></div>
 <div class="cart-total"><span>Итого:</span><span id="cart-total">0 р.</span></div>
 <button class="pay-btn" id="pay-btn" onclick="checkout()" disabled>Оплатить</button>
 <div class="status-line" id="pay-hint"></div>
-</section>
-<section style="margin-top:16px">
+</div>
+<div class="card" style="padding:18px">
 <h2>Статус робота</h2>
 <div class="status-line" id="robot-status">Ожидает заказа</div>
 <div class="status-line" id="robot-temp">🌡 22 °C</div>
 <div class="status-line" id="robot-done">✅ Выполнено: 0</div>
-</section>
+</div>
 </aside>
+</section>
 </main>
+
+<div class="size-modal" id="sizeModal">
+<div class="size-modal-content">
+<div class="size-modal-title" id="sizeModalTitle">Выберите размер</div>
+<div class="size-options">
+<div class="size-option selected" data-size="300" onclick="selectSize(300)">
+<div class="size-title">300 г</div>
+<div class="size-price">Стандарт</div>
+</div>
+<div class="size-option" data-size="400" onclick="selectSize(400)">
+<div class="size-title">400 г</div>
+<div class="size-price">+50 р.</div>
+</div>
+</div>
+<button class="pay-btn" onclick="confirmSize()">Добавить в корзину</button>
+<button class="pay-btn neutral" style="margin-top:8px" onclick="closeSizeModal()">Отмена</button>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 const MENUS={
-shaverma:{"Шаурма классическая":250,"Шаурма с сыром":300,"Шаурма с грибами":320,"Шаурма острая":280,"Мини-шаурма":150},
+shaurma:{"Классическая шаурма":150,"Острая шаурма":175,"Шаурма Цезарь":200,"Шаурма с грибами":175,"Шаурма с сыром":175,"Авторская шаурма":200,"Шаурма-бургер":175},
 fastfud:{"Картошка Фри":50,"Нагетсы":50,"Сырные шарики":75},
-drinks:{"Добрый Кола":75,"Добрый Спрайт":75,"Вода Негазированная":35,"Вода Газированная":40,"Чай Чёрный":35,"Чай Зелёный":50,"Морс Брусничный":65,"Морс Облепиховый":65},
-kids:{"Мини-шаурма":150,"Мини-Картошка Фри":25,"Мини-Нагетсы":25,"Мини-Сырные шарики":37}
+drinks:{"Добрый Кола":75,"Добрый Спрайт":75,"Вода Негазированная":35,"Вода Газированная":40,"Чай Чёрный":35,"Чай Зелёный":50,"Морс Брусничный":65,"Морс Облепиховый":65}
 };
 const INGREDIENTS={"лаваш":5,"соус":5,"сыр":3,"грибы":3};
 const ADMIN={login:"yarikberkenev",password:"12345"};
 const state={cart:[],user:null,admin:false};
 let USERS=JSON.parse(localStorage.getItem("users")||"{}");
 const LS_THEME="shaurma_theme";
+
+let currentShaurmaName="";
+let currentShaurmaBasePrice=0;
+let currentShaurmaSize=300;
+
 function applyTheme(){
 const t=localStorage.getItem(LS_THEME)||"dark";
 document.documentElement.setAttribute("data-theme",t);
@@ -171,9 +253,11 @@ applyTheme();
 toast("Тема: "+(t==="dark"?"тёмная":"светлая"));
 }
 function saveUsers(){localStorage.setItem("users",JSON.stringify(USERS));}
+
 function sha256(text){
 return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join(""));
 }
+
 function hasIngredients(name){
 const n=name.toLowerCase();
 if(n.includes("кола")||n.includes("спрайт")||n.includes("вода")||n.includes("чай")||n.includes("морс"))return true;
@@ -183,6 +267,7 @@ if(n.includes("сыр")&&INGREDIENTS["сыр"]<=0)return false;
 if(n.includes("гриб")&&INGREDIENTS["грибы"]<=0)return false;
 return true;
 }
+
 function renderMenu(){
 for(const key of Object.keys(MENUS)){
 const el=document.getElementById("menu-"+key);
@@ -192,11 +277,44 @@ for(const[name,price]of Object.entries(MENUS[key])){
 const ok=hasIngredients(name)&&!!state.user;
 const div=document.createElement("div");
 div.className="card"+(ok?"":" disabled");
-div.innerHTML=`<div class="name">${name}</div><div class="price">${price} р.</div><div class="row"><button ${ok?"":"disabled"} onclick='addToCart(${JSON.stringify(name)},${price})'>В корзину</button></div>`;
+div.innerHTML=`<div class="name">${name}</div><div class="price">от ${price} р.</div><div class="row"><button ${ok?"":"disabled"} onclick='startOrder(${JSON.stringify(name)},${price},${key==="shaurma"})'>В корзину</button></div>`;
 el.appendChild(div);
 }
 }
 }
+
+function startOrder(name,price,isShaurma){
+if(!state.user){toast("Сначала войдите в аккаунт",true);showTab("auth");return;}
+if(isShaurma){
+currentShaurmaName=name;
+currentShaurmaBasePrice=price;
+currentShaurmaSize=300;
+document.getElementById("sizeModalTitle").textContent=name;
+document.querySelectorAll(".size-option").forEach(el=>el.classList.remove("selected"));
+document.querySelector('.size-option[data-size="300"]').classList.add("selected");
+document.getElementById("sizeModal").classList.add("show");
+}else{
+addToCart(name,price);
+}
+}
+
+function selectSize(size){
+currentShaurmaSize=size;
+document.querySelectorAll(".size-option").forEach(el=>el.classList.remove("selected"));
+document.querySelector(`.size-option[data-size="${size}"]`).classList.add("selected");
+}
+
+function confirmSize(){
+closeSizeModal();
+const finalName=`${currentShaurmaName} (${currentShaurmaSize} г)`;
+const finalPrice=currentShaurmaBasePrice+(currentShaurmaSize===400?50:0);
+addToCart(finalName,finalPrice);
+}
+
+function closeSizeModal(){
+document.getElementById("sizeModal").classList.remove("show");
+}
+
 function addToCart(name,price){
 if(!state.user){toast("Сначала войдите в аккаунт",true);showTab("auth");return;}
 const found=state.cart.find(i=>i.name===name);
@@ -205,6 +323,7 @@ else state.cart.push({name,price,qty:1});
 renderCart();
 toast(`Добавлено: ${name}`);
 }
+
 function removeFromCart(name){
 const idx=state.cart.findIndex(i=>i.name===name);
 if(idx<0)return;
@@ -212,6 +331,7 @@ state.cart[idx].qty--;
 if(state.cart[idx].qty<=0)state.cart.splice(idx,1);
 renderCart();
 }
+
 function renderCart(){
 const box=document.getElementById("cart-items");
 box.innerHTML="";
@@ -229,7 +349,8 @@ const payBtn=document.getElementById("pay-btn");
 payBtn.disabled=state.cart.length===0||!state.user;
 document.getElementById("pay-hint").textContent=state.user?"":"Войдите, чтобы заказать";
 }
-async function checkout(){
+
+function checkout(){
 if(!state.user){toast("Войдите в аккаунт",true);showTab("auth");return;}
 if(state.cart.length===0)return;
 const total=state.cart.reduce((s,i)=>s+i.price*i.qty,0);
@@ -261,6 +382,7 @@ document.getElementById("robot-status").textContent="Готовит заказ..
 setTimeout(()=>document.getElementById("robot-status").textContent="Ожидает заказа",3000);
 toast("Заказ принят!");
 }
+
 function toast(msg,err=false){
 const t=document.getElementById("toast");
 t.textContent=msg;
@@ -268,6 +390,7 @@ t.className="toast show"+(err?" err":"");
 clearTimeout(t._t);
 t._t=setTimeout(()=>t.className="toast",2500);
 }
+
 function updateNav(){
 document.getElementById("nav-auth").classList.toggle("hidden",!!state.user);
 document.getElementById("nav-logout").classList.toggle("hidden",!state.user);
@@ -275,6 +398,7 @@ document.getElementById("nav-orders").classList.toggle("hidden",!state.user);
 document.getElementById("nav-settings").classList.toggle("hidden",!state.user);
 document.getElementById("nav-admin").classList.toggle("hidden",!state.admin);
 }
+
 function showTab(name){
 if(!state.user&&(name==="orders"||name==="settings"||name==="admin")){
 toast("Сначала войдите",true);
@@ -288,6 +412,7 @@ if(name==="orders")renderOrders();
 if(name==="auth")updateAuthStatus();
 updateNav();
 }
+
 function renderOrders(){
 const box=document.getElementById("orders-list");
 const orders=JSON.parse(localStorage.getItem("orders")||"[]").filter(o=>o.user===state.user).slice(-5).reverse();
@@ -300,10 +425,12 @@ div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.method||"cash"}</sp
 box.appendChild(div);
 }
 }
+
 function updateAuthStatus(){
 const s=document.getElementById("auth-status");
 s.textContent=state.user?`Вошли как ${state.user}${state.admin?" (админ)":""}`:"Не авторизованы";
 }
+
 async function doLogin(){
 const login=document.getElementById("auth-login").value.trim();
 const pass=document.getElementById("auth-pass").value;
@@ -330,6 +457,7 @@ updateNav();
 renderMenu();
 showTab("menu");
 }
+
 async function doRegister(){
 const login=document.getElementById("reg-login").value.trim();
 const pass=document.getElementById("reg-pass").value;
@@ -342,6 +470,7 @@ USERS[login]={passHash:hash,age,phone:"",email:"",card:""};
 saveUsers();
 toast("Регистрация успешна, войдите");
 }
+
 function logout(){
 state.user=null;
 state.admin=false;
@@ -352,10 +481,12 @@ updateNav();
 showTab("menu");
 toast("Вы вышли");
 }
+
 function requireLogin(){
 if(!state.user){toast("Войдите в аккаунт",true);showTab("auth");return false;}
 return true;
 }
+
 function changeUsername(){
 if(!requireLogin())return;
 const nn=document.getElementById("set-login").value.trim();
@@ -369,7 +500,9 @@ for(const o of orders)if(o.user===state.user)o.user=nn;
 localStorage.setItem("orders",JSON.stringify(orders));
 state.user=nn;
 toast("Имя изменено");
+updateNav();
 }
+
 function savePhone(){
 if(!requireLogin())return;
 const v=document.getElementById("set-phone").value.trim();
@@ -378,6 +511,7 @@ USERS[state.user].phone=v;
 saveUsers();
 toast("Телефон сохранён");
 }
+
 function saveEmail(){
 if(!requireLogin())return;
 const v=document.getElementById("set-email").value.trim();
@@ -386,6 +520,7 @@ USERS[state.user].email=v;
 saveUsers();
 toast("Почта сохранена");
 }
+
 function saveCard(){
 if(!requireLogin())return;
 const raw=document.getElementById("set-card").value.trim();
@@ -395,6 +530,7 @@ USERS[state.user].card=digits;
 saveUsers();
 toast("Карта привязана: ****"+digits.slice(-4));
 }
+
 function deleteAccount(){
 if(!requireLogin())return;
 if(state.admin){toast("Нельзя удалить админа",true);return;}
@@ -404,11 +540,13 @@ saveUsers();
 logout();
 toast("Аккаунт удалён");
 }
+
 function doRestock(){
 INGREDIENTS["лаваш"]=5;INGREDIENTS["соус"]=5;INGREDIENTS["сыр"]=3;INGREDIENTS["грибы"]=3;
 renderMenu();
 toast("Ингредиенты пополнены");
 }
+
 function showAllUsers(){
 if(!state.admin){toast("Только админ",true);return;}
 const out=document.getElementById("admin-out");
@@ -421,6 +559,7 @@ div.innerHTML=`<div><b>${name}</b> <span class="badge">${info.role||"user"}</spa
 out.appendChild(div);
 }
 }
+
 function showAllOrders(){
 if(!state.admin){toast("Только админ",true);return;}
 const out=document.getElementById("admin-out");
@@ -434,6 +573,17 @@ div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.user}</span> <span 
 out.appendChild(div);
 }
 }
+
+document.querySelectorAll(".ds-sidebar-item").forEach(el=>{
+el.addEventListener("click",()=>{
+document.querySelectorAll(".ds-sidebar-item").forEach(x=>x.classList.remove("active"));
+el.classList.add("active");
+const tab=el.getAttribute("data-ds");
+document.getElementById("ds-account").classList.toggle("hidden",tab!=="account");
+document.getElementById("ds-site").classList.toggle("hidden",tab!=="site");
+});
+});
+
 applyTheme();
 renderMenu();
 renderCart();
