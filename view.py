@@ -60,23 +60,26 @@ def show_finished_shaverma(ingredients_list):
           f"Состав - {', '.join(ingredients_list)}.\n"
           f"Приятного аппетита")
 
-def show_menu_category(title, menu_dict):
+def show_menu_category(title, menu_dict, is_admin=False):
     print(f"\n{title}")
     if not menu_dict:
         print("  (нет доступных позиций — закончились ингредиенты)")
         print("0. Вернуться назад")
         return
     for i, (name, info) in enumerate(menu_dict.items(), start=1):
-        recipe_str = ", ".join(f"{k}:{v}" for k, v in info["recipe"].items()) if info["recipe"] else "—"
-        print(f"{i}. {info['img']} {name} - {info['price']} р. (нужно: {recipe_str})")
+        if is_admin:
+            recipe_str = ", ".join(f"{k}:{v}" for k, v in info["recipe"].items()) if info["recipe"] else "—"
+            print(f"{i}. {info['img']} {name} - {info['price']} р. (нужно: {recipe_str})")
+        else:
+            print(f"{i}. {info['img']} {name} - {info['price']} р.")
     print("0. Вернуться назад")
 
-def show_full_menu(adult_shaurma, kids_shaurma, fastfud_menu, kids_fastfud_menu, drinks_menu):
-    show_menu_category("Шаурма (взрослая)", adult_shaurma)
-    show_menu_category("Шаурма (детская)", kids_shaurma)
-    show_menu_category("Фастфуд", fastfud_menu)
-    show_menu_category("Фастфуд (детский)", kids_fastfud_menu)
-    show_menu_category("Напитки", drinks_menu)
+def show_full_menu(adult_shaurma, kids_shaurma, fastfud_menu, kids_fastfud_menu, drinks_menu, is_admin=False):
+    show_menu_category("Шаурма (взрослая)", adult_shaurma, is_admin)
+    show_menu_category("Шаурма (детская)", kids_shaurma, is_admin)
+    show_menu_category("Фастфуд", fastfud_menu, is_admin)
+    show_menu_category("Фастфуд (детский)", kids_fastfud_menu, is_admin)
+    show_menu_category("Напитки", drinks_menu, is_admin)
 
 def show_order(order, total, username):
     print("\nВаш заказ")
