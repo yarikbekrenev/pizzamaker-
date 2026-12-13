@@ -63,6 +63,6 @@ python main.py
 
 #### Запустите приложение
 1. В папке с распакованным проектом найдите файл `index.html`.
-[Иллюстрация к проекту](https://github.com/yarikbekrenev/pizzamaker-/blob/main/screenshots/files.jpg)
+[Фото файла](https://github.com/yarikbekrenev/pizzamaker-/blob/main/screenshots/files.jpg)
 2. Откройте его двойным кликом в любом современном браузере (Chrome, Firefox, Edge, Safari).
 3. Готово! Веб-версия использует `LocalStorage` вашего браузера, поэтому все заказы и аккаунты будут сохраняться прямо в нем.
