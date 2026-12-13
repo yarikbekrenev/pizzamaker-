@@ -20,16 +20,18 @@ main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template
 section{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
 h2{font-size:15px;margin-bottom:14px;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
 
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s;position:relative}
 .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .img{font-size:40px;text-align:center;margin-bottom:4px}
 .card .name{font-weight:600;font-size:15px}
 .card .price{color:var(--ok);font-weight:700}
+.card .recipe{font-size:11px;color:var(--muted);margin-top:4px}
 .card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
-.card button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px}
+.card button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px;width:100%;margin-top:8px}
 .card button:hover{filter:brightness(1.1)}
-.card.disabled{opacity:.4;pointer-events:none;position:relative}
-.card.disabled::after{content:"нет ингредиентов";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:10px;font-size:12px;color:#f39c12}
+.card.disabled{opacity:.5;pointer-events:none}
+.card.disabled::after{content:"Нет ингредиентов";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);border-radius:10px;font-size:14px;font-weight:bold;color:#e74c3c;z-index:2}
 
 aside{position:sticky;top:20px;align-self:start}
 .cart-item{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -164,11 +166,27 @@ aside{position:sticky;top:20px;align-self:start}
 
 <div id="tab-admin" class="card hidden" style="padding:18px">
 <h2>Админ-панель</h2>
-<div class="stack">
-<button class="pay-btn" onclick="doRestock()">Пополнить ингредиенты</button>
-<button class="pay-btn warn" onclick="showAllUsers()">Показать всех пользователей</button>
-<button class="pay-btn warn" onclick="showAllOrders()">Показать все заказы</button>
-<div id="admin-out" class="stack" style="margin-top:16px"></div>
+<div class="discord-settings">
+<div class="ds-sidebar">
+<div class="ds-sidebar-item active" data-admin="users">👥 Пользователи</div>
+<div class="ds-sidebar-item" data-admin="orders">📋 Заказы</div>
+<div class="ds-sidebar-item" data-admin="stock">📦 Ингредиенты</div>
+</div>
+<div class="ds-content">
+<div id="admin-users">
+<div class="ds-section-title">Все пользователи</div>
+<div id="admin-users-list" class="stack"></div>
+</div>
+<div id="admin-orders" class="hidden">
+<div class="ds-section-title">Все заказы</div>
+<div id="admin-orders-list" class="stack"></div>
+</div>
+<div id="admin-stock" class="hidden">
+<div class="ds-section-title">Управление ингредиентами</div>
+<div id="admin-stock-list" class="stack"></div>
+<button class="pay-btn warn" style="margin-top:20px" onclick="doRestock()">Восстановить всё до максимума</button>
+</div>
+</div>
 </div>
 </div>
 
@@ -229,11 +247,32 @@ aside{position:sticky;top:20px;align-self:start}
 <div class="toast" id="toast"></div>
 <script>
 const MENUS={
-shaurma:{"Классическая шаурма":150,"Острая шаурма":175,"Шаурма Цезарь":200,"Шаурма с грибами":175,"Шаурма с сыром":175,"Авторская шаурма":200,"Шаурма-бургер":175},
-fastfud:{"Картошка Фри":50,"Нагетсы":50,"Сырные шарики":75},
-drinks:{"Добрый Кола":75,"Добрый Спрайт":75,"Вода Негазированная":35,"Вода Газированная":40,"Чай Чёрный":35,"Чай Зелёный":50,"Морс Брусничный":65,"Морс Облепиховый":65}
+shaurma:{
+"Классическая шаурма":{price:150,img:"🌯",recipe:{"лаваш":1,"соус":1}},
+"Острая шаурма":{price:175,img:"🌶️",recipe:{"лаваш":1,"соус":1,"перец":1}},
+"Шаурма Цезарь":{price:200,img:"🥗",recipe:{"лаваш":1,"соус":1,"сыр":1}},
+"Шаурма с грибами":{price:175,img:"🍄",recipe:{"лаваш":1,"соус":1,"грибы":1}},
+"Шаурма с сыром":{price:175,img:"🧀",recipe:{"лаваш":1,"соус":1,"сыр":1}},
+"Авторская шаурма":{price:200,img:"👨‍🍳",recipe:{"лаваш":1,"соус":1,"сыр":1,"грибы":1}},
+"Шаурма-бургер":{price:175,img:"🍔",recipe:{"лаваш":1,"соус":1,"пепперони":1}}
+},
+fastfud:{
+"Картошка Фри":{price:50,img:"🍟",recipe:{}},
+"Нагетсы":{price:50,img:"🍗",recipe:{}},
+"Сырные шарики":{price:75,img:"🧆",recipe:{}}
+},
+drinks:{
+"Добрый Кола":{price:75,img:"🥤",recipe:{}},
+"Добрый Спрайт":{price:75,img:"🥤",recipe:{}},
+"Вода Негазированная":{price:35,img:"💧",recipe:{}},
+"Вода Газированная":{price:40,img:"💦",recipe:{}},
+"Чай Чёрный":{price:35,img:"🍵",recipe:{}},
+"Чай Зелёный":{price:50,img:"🍵",recipe:{}},
+"Морс Брусничный":{price:65,img:"🍹",recipe:{}},
+"Морс Облепиховый":{price:65,img:"🍹",recipe:{}}
+}
 };
-const INGREDIENTS={"лаваш":5,"соус":5,"сыр":3,"грибы":3};
+let INGREDIENTS={"лаваш":10,"соус":10,"сыр":10,"пепперони":10,"грибы":10,"перец":10};
 const ADMIN={login:"yarikberkenev",password:"12345"};
 const state={cart:[],user:null,admin:false};
 let USERS=JSON.parse(localStorage.getItem("users")||"{}");
@@ -258,13 +297,10 @@ function sha256(text){
 return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join(""));
 }
 
-function hasIngredients(name){
-const n=name.toLowerCase();
-if(n.includes("кола")||n.includes("спрайт")||n.includes("вода")||n.includes("чай")||n.includes("морс"))return true;
-if(n.includes("картошка")||n.includes("нагетс")||n.includes("шарики"))return true;
-if(INGREDIENTS["лаваш"]<=0||INGREDIENTS["соус"]<=0)return false;
-if(n.includes("сыр")&&INGREDIENTS["сыр"]<=0)return false;
-if(n.includes("гриб")&&INGREDIENTS["грибы"]<=0)return false;
+function hasIngredients(recipe){
+for(const[k,v]of Object.entries(recipe)){
+if((INGREDIENTS[k]||0)<v)return false;
+}
 return true;
 }
 
@@ -273,11 +309,12 @@ for(const key of Object.keys(MENUS)){
 const el=document.getElementById("menu-"+key);
 if(!el)continue;
 el.innerHTML="";
-for(const[name,price]of Object.entries(MENUS[key])){
-const ok=hasIngredients(name)&&!!state.user;
+for(const[name,info]of Object.entries(MENUS[key])){
+const ok=hasIngredients(info.recipe)&&!!state.user;
+const recStr=Object.entries(info.recipe).map(([k,v])=>`${k}:${v}`).join(", ")||"без ингредиентов";
 const div=document.createElement("div");
 div.className="card"+(ok?"":" disabled");
-div.innerHTML=`<div class="name">${name}</div><div class="price">от ${price} р.</div><div class="row"><button ${ok?"":"disabled"} onclick='startOrder(${JSON.stringify(name)},${price},${key==="shaurma"})'>В корзину</button></div>`;
+div.innerHTML=`<div class="img">${info.img}</div><div class="name">${name}</div><div class="price">от ${info.price} р.</div><div class="recipe">Нужно: ${recStr}</div><div class="row"><button ${ok?"":"disabled"} onclick='startOrder(${JSON.stringify(name)},${info.price},${key==="shaurma"})'>В корзину</button></div>`;
 el.appendChild(div);
 }
 }
@@ -308,19 +345,22 @@ function confirmSize(){
 closeSizeModal();
 const finalName=`${currentShaurmaName} (${currentShaurmaSize} г)`;
 const finalPrice=currentShaurmaBasePrice+(currentShaurmaSize===400?50:0);
-addToCart(finalName,finalPrice);
+addToCart(finalName,finalPrice,currentShaurmaName);
 }
 
 function closeSizeModal(){
 document.getElementById("sizeModal").classList.remove("show");
 }
 
-function addToCart(name,price){
+function addToCart(name,price,baseName){
 if(!state.user){toast("Сначала войдите в аккаунт",true);showTab("auth");return;}
+const recipe=MENUS.shaurma[baseName||name]?.recipe||{};
+for(const[k,v]of Object.entries(recipe))INGREDIENTS[k]-=v;
 const found=state.cart.find(i=>i.name===name);
 if(found)found.qty++;
 else state.cart.push({name,price,qty:1});
 renderCart();
+renderMenu();
 toast(`Добавлено: ${name}`);
 }
 
@@ -409,8 +449,36 @@ const el=document.getElementById("tab-"+t);
 if(el)el.classList.toggle("hidden",t!==name);
 }
 if(name==="orders")renderOrders();
+if(name==="admin")renderAdmin();
 if(name==="auth")updateAuthStatus();
 updateNav();
+}
+
+function renderAdmin(){
+document.getElementById("admin-users-list").innerHTML="";
+for(const[name,info]of Object.entries(USERS)){
+const masked=info.card?("*".repeat(Math.max(0,info.card.length-4))+info.card.slice(-4)):"—";
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<div><b>${name}</b> <span class="badge">${info.role||"user"}</span></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
+document.getElementById("admin-users-list").appendChild(div);
+}
+document.getElementById("admin-orders-list").innerHTML="";
+const orders=JSON.parse(localStorage.getItem("orders")||"[]").slice(-10).reverse();
+if(orders.length===0){document.getElementById("admin-orders-list").innerHTML='<div class="status-line">Заказов нет</div>';}
+for(const o of orders){
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.user}</span> <span class="badge">${o.method||"cash"}</span></div>`+o.items.map(i=>`<div class="status-line">${i.name} ×${i.qty}</div>`).join("")+`<div class="price">Итого: ${o.total} р.</div>`;
+document.getElementById("admin-orders-list").appendChild(div);
+}
+document.getElementById("admin-stock-list").innerHTML="";
+for(const[k,v]of Object.entries(INGREDIENTS)){
+const div=document.createElement("div");
+div.className="cart-item";
+div.innerHTML=`<span>${k}</span><b>${v}</b>`;
+document.getElementById("admin-stock-list").appendChild(div);
+}
 }
 
 function renderOrders(){
@@ -542,45 +610,30 @@ toast("Аккаунт удалён");
 }
 
 function doRestock(){
-INGREDIENTS["лаваш"]=5;INGREDIENTS["соус"]=5;INGREDIENTS["сыр"]=3;INGREDIENTS["грибы"]=3;
+INGREDIENTS={"лаваш":10,"соус":10,"сыр":10,"пепперони":10,"грибы":10,"перец":10};
 renderMenu();
+renderAdmin();
 toast("Ингредиенты пополнены");
 }
 
-function showAllUsers(){
-if(!state.admin){toast("Только админ",true);return;}
-const out=document.getElementById("admin-out");
-out.innerHTML="";
-for(const[name,info]of Object.entries(USERS)){
-const masked=info.card?("*".repeat(Math.max(0,info.card.length-4))+info.card.slice(-4)):"—";
-const div=document.createElement("div");
-div.className="card";
-div.innerHTML=`<div><b>${name}</b> <span class="badge">${info.role||"user"}</span></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
-out.appendChild(div);
-}
-}
-
-function showAllOrders(){
-if(!state.admin){toast("Только админ",true);return;}
-const out=document.getElementById("admin-out");
-out.innerHTML="";
-const orders=JSON.parse(localStorage.getItem("orders")||"[]").slice(-10).reverse();
-if(orders.length===0){out.innerHTML='<div class="status-line">Заказов нет</div>';return;}
-for(const o of orders){
-const div=document.createElement("div");
-div.className="card";
-div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.user}</span> <span class="badge">${o.method||"cash"}</span></div>`+o.items.map(i=>`<div class="status-line">${i.name} ×${i.qty}</div>`).join("")+`<div class="price">Итого: ${o.total} р.</div>`;
-out.appendChild(div);
-}
-}
-
-document.querySelectorAll(".ds-sidebar-item").forEach(el=>{
+document.querySelectorAll(".ds-sidebar-item[data-ds]").forEach(el=>{
 el.addEventListener("click",()=>{
-document.querySelectorAll(".ds-sidebar-item").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".ds-sidebar-item[data-ds]").forEach(x=>x.classList.remove("active"));
 el.classList.add("active");
 const tab=el.getAttribute("data-ds");
 document.getElementById("ds-account").classList.toggle("hidden",tab!=="account");
 document.getElementById("ds-site").classList.toggle("hidden",tab!=="site");
+});
+});
+
+document.querySelectorAll(".ds-sidebar-item[data-admin]").forEach(el=>{
+el.addEventListener("click",()=>{
+document.querySelectorAll(".ds-sidebar-item[data-admin]").forEach(x=>x.classList.remove("active"));
+el.classList.add("active");
+const tab=el.getAttribute("data-admin");
+document.getElementById("admin-users").classList.toggle("hidden",tab!=="users");
+document.getElementById("admin-orders").classList.toggle("hidden",tab!=="orders");
+document.getElementById("admin-stock").classList.toggle("hidden",tab!=="stock");
 });
 });
 
