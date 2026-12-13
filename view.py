@@ -78,11 +78,9 @@ def show_menu_category(title, menu_dict):
         print(f"{i}. {name} - {price} р.")
     print("0. Вернуться назад")
 
-def show_full_menu(pizza_menu, fastfud_menu, kids_menu, kids_fastfud_menu, drinks_menu):
-    show_menu_category("Шаурма", pizza_menu)
+def show_full_menu(shaurma_menu, fastfud_menu, drinks_menu):
+    show_menu_category("Шаурма", shaurma_menu)
     show_menu_category("Фастфуд", fastfud_menu)
-    show_menu_category("Детское меню", kids_menu)
-    show_menu_category("Детский фастфуд", kids_fastfud_menu)
     show_menu_category("Напитки", drinks_menu)
 
 def show_order(order, total, username):
