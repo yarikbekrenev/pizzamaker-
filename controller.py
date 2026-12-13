@@ -102,8 +102,9 @@ def handle_show_last_orders():
 def collect_order_from_menu(menu_dict, title, is_shaurma=False):
     order = []
     keys = list(menu_dict.keys())
+    is_admin = model.get_user_role(model.get_current_login()) == "admin"
     while True:
-        view.show_menu_category(title, menu_dict)
+        view.show_menu_category(title, menu_dict, is_admin)
         if not keys:
             break
         choice = input("Введите номер позиции (0 - закончить): ")
@@ -220,12 +221,14 @@ def handle_order():
     return False
 
 def handle_show_full_menu():
+    is_admin = model.get_user_role(model.get_current_login()) == "admin"
     view.show_full_menu(
         model.get_available_menu(model.adult_shaurma),
         model.get_available_menu(model.kids_shaurma),
         model.get_available_menu(model.fastfud_menu),
         model.get_available_menu(model.kids_fastfud_menu),
-        model.get_available_menu(model.drinks_menu)
+        model.get_available_menu(model.drinks_menu),
+        is_admin
     )
 
 def handle_settings():
@@ -325,14 +328,16 @@ def handle_admin_panel():
         print("1. Показать всех пользователей")
         print("2. Показать все заказы")
         print("3. Пополнить ингредиенты")
-        print("4. Логи робота")
+        print("4. Забанить / Разбанить пользователя")
+        print("5. Логи робота")
         print("0. Назад")
         c = input("выбор: ")
         if c == "0":
             break
         if c == "1":
             for name, info in model.login_users.items():
-                print(f" - {name} | возраст: {info.get('age')} | роль: {info.get('role')}")
+                ban_status = "[ЗАБАНЕН]" if info.get("is_banned") == "1" else ""
+                print(f" - {name} {ban_status} | возраст: {info.get('age')} | роль: {info.get('role')}")
                 print(f"   телефон: {model.get_user_phone(name) or '—'}")
                 print(f"   почта: {model.get_user_email(name) or '—'}")
                 print(f"   карта: {model.get_user_card_masked(name) or '—'}")
@@ -341,6 +346,10 @@ def handle_admin_panel():
         elif c == "3":
             print(model.restock_ingredients())
         elif c == "4":
+            target = input("Введите логин пользователя: ").strip()
+            ok, msg = model.toggle_ban(target)
+            view.show_message(msg) if ok else view.show_error(msg)
+        elif c == "5":
             try:
                 with open(model.LOGS_FILE, "r", encoding="utf-8") as f:
                     print(f.read() or "(лог пуст)")
