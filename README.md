@@ -29,6 +29,8 @@
 * 👤 **Ролевая система:** Гость, Пользователь, Администратор.
 * 🛡️ **Безопасность:** Пароли хешируются, а личные данные (телефоны, карты, почты) зашифрованы.
 * 🚫 **Бан-система:** Админ может блокировать пользователей. Забаненный юзер не сможет войти.
+[Фото web-меню](https://github.com/yarikbekrenev/pizzamaker-/blob/main/screenshots/main_menu.jpg)
+[Фото админ-меню](https://github.com/yarikbekrenev/pizzamaker-/blob/main/screenshots/admin_menu.jpg)
 
 ---
 
