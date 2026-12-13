@@ -8,14 +8,17 @@ def handle_make_robot_shaverma():
         return
     view.show_message(msg)
 
-    chosen_toppings = view.ask_toppings(model.AVAILABLE_TOPPINGS)
-    for topping in chosen_toppings:
-        if topping:
-            ok, top_msg = model.add_shaverma_topping(topping)
-            if ok:
-                view.show_message(top_msg)
-            else:
-                view.show_error(top_msg)
+    toppings = list(model.robot_state["ingredients"].keys())
+    chosen = input(f"Доступные топинги - {', '.join(toppings)}\n> ").strip().lower()
+    if chosen:
+        for topping in chosen.split(","):
+            topping = topping.strip()
+            if topping:
+                ok, top_msg = model.add_shaverma_topping(topping)
+                if ok:
+                    view.show_message(top_msg)
+                else:
+                    view.show_error(top_msg)
 
     view.show_message("Отправляем шаурму в печь ... ")
     baked, res = model.bake_shaverma()
@@ -40,7 +43,6 @@ def handle_login():
         if ok:
             model.set_current_login(login_name)
             view.show_message(msg)
-            view.show_message("Доступна админка в меню (пункт 9)")
             return
     ok, msg = model.login(login_name, password)
     if ok:
@@ -84,14 +86,6 @@ def handle_show_profile():
     email = model.get_user_email(username)
     card = model.get_user_card_masked(username)
     view.show_profile(username, age, phone, email, card)
-    change = input("хотите изменить возраст? (да/нет): ").strip().lower()
-    if change in ("да", "д", "yes", "y"):
-        age_raw = input("введите новый возраст: ")
-        if not age_raw.isdigit():
-            view.show_error("возраст должен быть числом")
-            return
-        model.update_user_age(username, age_raw)
-        view.show_message("возраст обновлён")
 
 def handle_show_user_orders():
     username = model.get_current_login()
@@ -121,7 +115,8 @@ def collect_order_from_menu(menu_dict, title, is_shaurma=False):
         idx = int(choice) - 1
         if 0 <= idx < len(keys):
             name = keys[idx]
-            price = menu_dict[name]
+            info = menu_dict[name]
+            price = info["price"]
             
             if is_shaurma:
                 print("\nВыберите размер шаурмы:")
@@ -138,6 +133,8 @@ def collect_order_from_menu(menu_dict, title, is_shaurma=False):
             if not quanity.isdigit():
                 view.show_error("Введите число!")
                 continue
+            
+            model.consume_recipe(info["recipe"])
             order.append((name, price, int(quanity)))
             view.show_message(f"Добавлено: {name} x{quanity}")
         else:
@@ -147,11 +144,30 @@ def collect_order_from_menu(menu_dict, title, is_shaurma=False):
 @view.require_auth
 @view.print_receipt
 def handle_order():
-    print("\nМеню:")
+    user_age = model.get_user_age(model.get_current_login())
     full_order = []
-    full_order += collect_order_from_menu(model.get_available_menu(model.shaurma_menu), "Шаурма", is_shaurma=True)
-    full_order += collect_order_from_menu(model.get_available_menu(model.fastfud_menu), "Фастфуд")
-    full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
+
+    if user_age is not None and user_age < 12:
+        view.show_message("Вам меньше 12 лет — открыто детское меню")
+        full_order += collect_order_from_menu(model.get_available_menu(model.kids_shaurma), "Детская шаурма", is_shaurma=True)
+        full_order += collect_order_from_menu(model.get_available_menu(model.kids_fastfud_menu), "Детский фастфуд")
+        full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
+    else:
+        print("\nКто будет заказывать?")
+        print("1. Взрослый")
+        print("2. Ребёнок (детское меню)")
+        who = input("выбор: ")
+        if who == "1":
+            full_order += collect_order_from_menu(model.get_available_menu(model.adult_shaurma), "Шаурма", is_shaurma=True)
+            full_order += collect_order_from_menu(model.get_available_menu(model.fastfud_menu), "Фастфуд")
+            full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
+        elif who == "2":
+            full_order += collect_order_from_menu(model.get_available_menu(model.kids_shaurma), "Детская шаурма", is_shaurma=True)
+            full_order += collect_order_from_menu(model.get_available_menu(model.kids_fastfud_menu), "Детский фастфуд")
+            full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
+        else:
+            view.show_error("Неверный выбор.")
+            return False
 
     if not full_order:
         view.show_error("Заказ пуст.")
@@ -205,8 +221,10 @@ def handle_order():
 
 def handle_show_full_menu():
     view.show_full_menu(
-        model.get_available_menu(model.shaurma_menu),
+        model.get_available_menu(model.adult_shaurma),
+        model.get_available_menu(model.kids_shaurma),
         model.get_available_menu(model.fastfud_menu),
+        model.get_available_menu(model.kids_fastfud_menu),
         model.get_available_menu(model.drinks_menu)
     )
 
@@ -281,6 +299,7 @@ def handle_site_settings():
     while True:
         print("\n--- САЙТ ---")
         print("1. Сменить тему (светлая / тёмная)")
+        print("2. Показать остатки ингредиентов")
         print("0. Назад")
         c = input("выбор: ")
         if c == "0":
@@ -291,6 +310,8 @@ def handle_site_settings():
                 view.show_message(f"Тема изменена на {theme}")
             else:
                 view.show_error("неверная тема")
+        elif c == "2":
+            print(model.get_ingredients_report())
         else:
             view.show_error("неверный пункт")
 
@@ -351,6 +372,7 @@ def is_admin() -> bool:
 
 def run_restaurant():
     model.load_users()
+    model.reset_ingredients()
 
     while True:
         view.show_main_menu(model.get_current_login(), is_admin())
