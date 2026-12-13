@@ -51,6 +51,7 @@ aside{position:sticky;top:20px;align-self:start}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.err{background:var(--err)}
 .badge{display:inline-block;background:var(--panel);color:var(--accent);font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px}
+.badge.banned{background:var(--err);color:#fff}
 .hidden{display:none}
 .status-line{font-size:13px;color:var(--muted);margin-top:6px}
 
@@ -65,6 +66,8 @@ aside{position:sticky;top:20px;align-self:start}
 .ds-form-group{margin-bottom:16px}
 .ds-label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
 .ds-card-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.admin-user-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.admin-user-card .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 
 .size-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 .size-modal.show{display:flex}
@@ -272,7 +275,7 @@ drinks:{
 "Морс Облепиховый":{price:65,img:"🍹",recipe:{}}
 }
 };
-let INGREDIENTS={"лаваш":10,"соус":10,"сыр":10,"пепперони":10,"грибы":10,"перец":10};
+let INGREDIENTS={"лаваш":20,"соус":20,"сыр":20,"пепперони":20,"грибы":20,"перец":20};
 const ADMIN={login:"yarikberkenev",password:"12345"};
 const state={cart:[],user:null,admin:false};
 let USERS=JSON.parse(localStorage.getItem("users")||"{}");
@@ -311,10 +314,10 @@ if(!el)continue;
 el.innerHTML="";
 for(const[name,info]of Object.entries(MENUS[key])){
 const ok=hasIngredients(info.recipe)&&!!state.user;
-const recStr=Object.entries(info.recipe).map(([k,v])=>`${k}:${v}`).join(", ")||"без ингредиентов";
+const recStr=state.admin?`<div class="recipe">Нужно: ${Object.entries(info.recipe).map(([k,v])=>`${k}:${v}`).join(", ")||"—"}</div>`:"";
 const div=document.createElement("div");
 div.className="card"+(ok?"":" disabled");
-div.innerHTML=`<div class="img">${info.img}</div><div class="name">${name}</div><div class="price">от ${info.price} р.</div><div class="recipe">Нужно: ${recStr}</div><div class="row"><button ${ok?"":"disabled"} onclick='startOrder(${JSON.stringify(name)},${info.price},${key==="shaurma"})'>В корзину</button></div>`;
+div.innerHTML=`<div class="img">${info.img}</div><div class="name">${name}</div><div class="price">от ${info.price} р.</div>${recStr}<div class="row"><button ${ok?"":"disabled"} onclick='startOrder(${JSON.stringify(name)},${info.price},${key==="shaurma"})'>В корзину</button></div>`;
 el.appendChild(div);
 }
 }
@@ -455,30 +458,46 @@ updateNav();
 }
 
 function renderAdmin(){
-document.getElementById("admin-users-list").innerHTML="";
+const usersList=document.getElementById("admin-users-list");
+usersList.innerHTML="";
 for(const[name,info]of Object.entries(USERS)){
 const masked=info.card?("*".repeat(Math.max(0,info.card.length-4))+info.card.slice(-4)):"—";
+const isBanned=info.is_banned==="1";
 const div=document.createElement("div");
-div.className="card";
-div.innerHTML=`<div><b>${name}</b> <span class="badge">${info.role||"user"}</span></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
-document.getElementById("admin-users-list").appendChild(div);
+div.className="admin-user-card";
+div.innerHTML=`<div class="header"><div><b>${name}</b> <span class="badge ${isBanned?'banned':''}">${isBanned?'ЗАБАНЕН':'Активен'}</span> <span class="badge">${info.role||"user"}</span></div><button class="pay-btn ${isBanned?'':'danger'}" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="toggleBan('${name}')">${isBanned?'Разбанить':'Забанить'}</button></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
+usersList.appendChild(div);
 }
-document.getElementById("admin-orders-list").innerHTML="";
+
+const ordersList=document.getElementById("admin-orders-list");
+ordersList.innerHTML="";
 const orders=JSON.parse(localStorage.getItem("orders")||"[]").slice(-10).reverse();
-if(orders.length===0){document.getElementById("admin-orders-list").innerHTML='<div class="status-line">Заказов нет</div>';}
+if(orders.length===0){ordersList.innerHTML='<div class="status-line">Заказов нет</div>';}
 for(const o of orders){
 const div=document.createElement("div");
 div.className="card";
 div.innerHTML=`<div><b>${o.time}</b> <span class="badge">${o.user}</span> <span class="badge">${o.method||"cash"}</span></div>`+o.items.map(i=>`<div class="status-line">${i.name} ×${i.qty}</div>`).join("")+`<div class="price">Итого: ${o.total} р.</div>`;
-document.getElementById("admin-orders-list").appendChild(div);
+ordersList.appendChild(div);
 }
-document.getElementById("admin-stock-list").innerHTML="";
+
+const stockList=document.getElementById("admin-stock-list");
+stockList.innerHTML="";
 for(const[k,v]of Object.entries(INGREDIENTS)){
 const div=document.createElement("div");
 div.className="cart-item";
 div.innerHTML=`<span>${k}</span><b>${v}</b>`;
-document.getElementById("admin-stock-list").appendChild(div);
+stockList.appendChild(div);
 }
+}
+
+function toggleBan(username){
+if(!state.admin){toast("Только админ",true);return;}
+if(username===state.user){toast("Нельзя забанить себя",true);return;}
+const current=USERS[username].is_banned||"0";
+USERS[username].is_banned=current==="0"?"1":"0";
+saveUsers();
+renderAdmin();
+toast("Статус бана изменён");
 }
 
 function renderOrders(){
@@ -506,7 +525,7 @@ if(!login||!pass){toast("Заполните поля",true);return;}
 if(login===ADMIN.login&&pass===ADMIN.password){
 state.user=login;
 state.admin=true;
-if(!USERS[login]){USERS[login]={age:null,phone:"",email:"",card:""};saveUsers();}
+if(!USERS[login]){USERS[login]={age:null,phone:"",email:"",card:"",is_banned:"0"};saveUsers();}
 toast("Админ-доступ получен");
 updateAuthStatus();
 updateNav();
@@ -515,6 +534,7 @@ showTab("admin");
 return;
 }
 if(!USERS[login]){toast("Нет такого пользователя",true);return;}
+if(USERS[login].is_banned==="1"){toast("Ваш аккаунт заблокирован администратором",true);return;}
 const hash=await sha256(pass);
 if(USERS[login].passHash!==hash){toast("Неверный пароль",true);return;}
 state.user=login;
@@ -534,7 +554,7 @@ if(!login||!pass||!age){toast("Заполните все поля",true);return;
 if(login===ADMIN.login){toast("Это имя занято",true);return;}
 if(USERS[login]){toast("Логин занят",true);return;}
 const hash=await sha256(pass);
-USERS[login]={passHash:hash,age,phone:"",email:"",card:""};
+USERS[login]={passHash:hash,age,phone:"",email:"",card:"",is_banned:"0"};
 saveUsers();
 toast("Регистрация успешна, войдите");
 }
@@ -610,10 +630,10 @@ toast("Аккаунт удалён");
 }
 
 function doRestock(){
-INGREDIENTS={"лаваш":10,"соус":10,"сыр":10,"пепперони":10,"грибы":10,"перец":10};
+INGREDIENTS={"лаваш":20,"соус":20,"сыр":20,"пепперони":20,"грибы":20,"перец":20};
 renderMenu();
 renderAdmin();
-toast("Ингредиенты пополнены");
+toast("Ингредиенты пополнены до 20");
 }
 
 document.querySelectorAll(".ds-sidebar-item[data-ds]").forEach(el=>{
