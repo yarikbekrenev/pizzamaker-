@@ -10,33 +10,42 @@ ORDERS_FILE = "orders.csv"
 MENUS_FILE = "menus.json"
 LOGS_FILE = "logs.txt"
 
-USERS_FIELDS = ["login", "password_hash", "age", "role", "phone", "email", "card"]
+USERS_FIELDS = ["login", "password_hash", "age", "role", "phone", "email", "card", "is_banned"]
 
 def _default_menus():
     return {
-        "shaurma_menu": {
-            "Классическая шаурма": 150,
-            "Острая шаурма": 175,
-            "Шаурма Цезарь": 200,
-            "Шаурма с грибами": 175,
-            "Шаурма с сыром": 175,
-            "Авторская шаурма": 200,
-            "Шаурма-бургер": 175
+        "adult_shaurma": {
+            "Классическая шаурма": {"price": 150, "img": "🌯", "recipe": {"лаваш": 1, "соус": 1}},
+            "Острая шаурма": {"price": 175, "img": "🌶️", "recipe": {"лаваш": 1, "соус": 1, "перец": 1}},
+            "Шаурма Цезарь": {"price": 200, "img": "🥗", "recipe": {"лаваш": 1, "соус": 1, "сыр": 1}},
+            "Шаурма с грибами": {"price": 175, "img": "🍄", "recipe": {"лаваш": 1, "соус": 1, "грибы": 1}},
+            "Шаурма с сыром": {"price": 175, "img": "🧀", "recipe": {"лаваш": 1, "соус": 1, "сыр": 1}},
+            "Авторская шаурма": {"price": 200, "img": "👨‍🍳", "recipe": {"лаваш": 1, "соус": 1, "сыр": 1, "грибы": 1}},
+            "Шаурма-бургер": {"price": 175, "img": "🍔", "recipe": {"лаваш": 1, "соус": 1, "пепперони": 1}}
+        },
+        "kids_shaurma": {
+            "Мини-шаурма": {"price": 100, "img": "🌯", "recipe": {"лаваш": 1, "соус": 1}},
+            "Мини-шаурма с сыром": {"price": 120, "img": "🧀", "recipe": {"лаваш": 1, "соус": 1, "сыр": 1}}
         },
         "fastfud_menu": {
-            "Картошка Фри": 50,
-            "Нагетсы": 50,
-            "Сырные шарики": 75
+            "Картошка Фри": {"price": 50, "img": "🍟", "recipe": {}},
+            "Нагетсы": {"price": 50, "img": "🍗", "recipe": {}},
+            "Сырные шарики": {"price": 75, "img": "🧆", "recipe": {}}
+        },
+        "kids_fastfud_menu": {
+            "Мини-Картошка Фри": {"price": 25, "img": "🍟", "recipe": {}},
+            "Мини-Нагетсы": {"price": 25, "img": "🍗", "recipe": {}},
+            "Мини-Сырные шарики": {"price": 37, "img": "🧆", "recipe": {}}
         },
         "drinks_menu": {
-            "Добрый Кола": 75,
-            "Добрый Спрайт": 75,
-            "Вода Негазированная": 35,
-            "Вода Газированная": 40,
-            "Чай Чёрный": 35,
-            "Чай Зелёный": 50,
-            "Морс Брусничный": 65,
-            "Морс Облепиховый": 65
+            "Добрый Кола": {"price": 75, "img": "🥤", "recipe": {}},
+            "Добрый Спрайт": {"price": 75, "img": "🥤", "recipe": {}},
+            "Вода Негазированная": {"price": 35, "img": "💧", "recipe": {}},
+            "Вода Газированная": {"price": 40, "img": "💦", "recipe": {}},
+            "Чай Чёрный": {"price": 35, "img": "🍵", "recipe": {}},
+            "Чай Зелёный": {"price": 50, "img": "🍵", "recipe": {}},
+            "Морс Брусничный": {"price": 65, "img": "🍹", "recipe": {}},
+            "Морс Облепиховый": {"price": 65, "img": "🍹", "recipe": {}}
         }
     }
 
@@ -56,42 +65,46 @@ def _save_menus(menus):
         json.dump(menus, f, ensure_ascii=False, indent=2)
 
 _menus = _load_menus()
-shaurma_menu = _menus["shaurma_menu"]
+adult_shaurma = _menus["adult_shaurma"]
+kids_shaurma = _menus["kids_shaurma"]
 fastfud_menu = _menus["fastfud_menu"]
+kids_fastfud_menu = _menus["kids_fastfud_menu"]
 drinks_menu = _menus["drinks_menu"]
+
+def _initial_ingredients():
+    return {
+        "лаваш": 20,
+        "соус": 20,
+        "сыр": 20,
+        "пепперони": 20,
+        "грибы": 20,
+        "перец": 20
+    }
 
 robot_state = {
     "status": "Ожидает заказа",
     "temperature": 22,
-    "ingredients": {
-        "лаваш": 5,
-        "соус": 5,
-        "сыр": 5,
-        "пепперони": 3,
-        "грибы": 3,
-    },
+    "ingredients": _initial_ingredients(),
     "current_shaverma": [],
     "orders_completed": 0
 }
 
-AVAILABLE_TOPPINGS = ["сыр", "пепперони", "грибы"]
+def reset_ingredients():
+    robot_state["ingredients"] = _initial_ingredients()
+    robot_state["status"] = "Ингредиенты восстановлены"
 
-def ingredients_available_for(dish_name: str) -> bool:
-    name_lower = dish_name.lower()
-    if any(w in name_lower for w in ["кола", "спрайт", "вода", "чай", "морс"]):
-        return True
-    if any(w in name_lower for w in ["картошка", "нагетс", "шарики"]):
-        return True
-    inv = robot_state["ingredients"]
-    if inv.get("лаваш", 0) <= 0 or inv.get("соус", 0) <= 0:
-        return False
-    for top in AVAILABLE_TOPPINGS:
-        if top in name_lower and inv.get(top, 0) <= 0:
+def check_recipe(recipe: dict) -> bool:
+    for k, v in recipe.items():
+        if robot_state["ingredients"].get(k, 0) < v:
             return False
     return True
 
+def consume_recipe(recipe: dict):
+    for k, v in recipe.items():
+        robot_state["ingredients"][k] -= v
+
 def get_available_menu(menu: dict) -> dict:
-    return {k: v for k, v in menu.items() if ingredients_available_for(k)}
+    return {k: v for k, v in menu.items() if check_recipe(v["recipe"])}
 
 def start_shaverma() -> tuple[bool, str]:
     inv = robot_state["ingredients"]
@@ -104,8 +117,6 @@ def start_shaverma() -> tuple[bool, str]:
     return True, "Основа для шаурмы готова"
 
 def add_shaverma_topping(topping: str) -> tuple[bool, str]:
-    if topping not in AVAILABLE_TOPPINGS:
-        return False, f"Ингредиент {topping} не найден или не поддерживается"
     if robot_state["ingredients"].get(topping, 0) <= 0:
         return False, f"Ингредиент - {topping} закончился"
     robot_state["ingredients"][topping] -= 1
@@ -130,10 +141,8 @@ def get_status() -> dict:
     return robot_state.copy()
 
 def restock_ingredients() -> str:
-    for item in robot_state["ingredients"]:
-        robot_state["ingredients"][item] = 5
-    robot_state["status"] = "Запасы пополнены"
-    return "Все ингредиенты пополнены до 5 единиц"
+    reset_ingredients()
+    return "Все ингредиенты восстановлены до максимума"
 
 login_users = {}
 current_login = None
@@ -154,7 +163,8 @@ def save_users():
                     "role": info.get("role", "user"),
                     "phone": info.get("phone", ""),
                     "email": info.get("email", ""),
-                    "card": info.get("card", "")
+                    "card": info.get("card", ""),
+                    "is_banned": info.get("is_banned", "0")
                 })
         return True
     except Exception as e:
@@ -176,7 +186,8 @@ def load_users():
                     "role": row.get("role", "user") or "user",
                     "phone": row.get("phone", "") or "",
                     "email": row.get("email", "") or "",
-                    "card": row.get("card", "") or ""
+                    "card": row.get("card", "") or "",
+                    "is_banned": row.get("is_banned", "0") or "0"
                 }
     except Exception as e:
         print(f"не удалось загрузить пользователей: {e}")
@@ -197,15 +208,19 @@ def register(login, password, age) -> tuple[bool, str]:
         "role": "user",
         "phone": "",
         "email": "",
-        "card": ""
+        "card": "",
+        "is_banned": "0"
     }
     save_users()
     log_action(f"регистрация: {login}")
     return True, f"Вы {login} успешно зарегистрирован."
 
 def login(login_name, password) -> tuple[bool, str]:
-    if login_name in login_users and login_users[login_name]["password_hash"] == _hash_password(password):
-        return True, f"Добро пожаловать, {login_name}!"
+    if login_name in login_users:
+        if login_users[login_name].get("is_banned") == "1":
+            return False, "Ваш аккаунт заблокирован администратором"
+        if login_users[login_name]["password_hash"] == _hash_password(password):
+            return True, f"Добро пожаловать, {login_name}!"
     return False, "Неверный логин или пароль."
 
 def is_admin_login(login_name, password) -> bool:
@@ -221,7 +236,8 @@ def admin_login(login_name, password) -> tuple[bool, str]:
                 "role": "admin",
                 "phone": "",
                 "email": "",
-                "card": ""
+                "card": "",
+                "is_banned": "0"
             }
             save_users()
         else:
@@ -249,9 +265,11 @@ def change_username(old_name, new_name) -> tuple[bool, str]:
         return False, "Это имя уже занято"
     if not new_name.strip():
         return False, "Имя не может быть пустым"
+    
     info = login_users.pop(old_name)
     login_users[new_name] = info
     save_users()
+    
     orders = load_orders()
     for o in orders:
         if o["user"] == old_name:
@@ -315,6 +333,17 @@ def delete_user(username) -> tuple[bool, str]:
     del login_users[username]
     save_users()
     return True, "Аккаунт удалён"
+
+def toggle_ban(username) -> tuple[bool, str]:
+    if username not in login_users:
+        return False, "Пользователь не найден"
+    if login_users[username].get("role") == "admin":
+        return False, "Нельзя забанить администратора"
+    current = login_users[username].get("is_banned", "0")
+    new_status = "1" if current == "0" else "0"
+    login_users[username]["is_banned"] = new_status
+    save_users()
+    return True, "Статус бана изменён"
 
 def get_user_role(username) -> str:
     if username is None:
@@ -382,6 +411,12 @@ def calculate_total(order) -> int:
     for name, price, quanity in order:
         total += price * quanity
     return total
+
+def get_ingredients_report() -> str:
+    lines = ["Текущие ингредиенты:"]
+    for k, v in robot_state["ingredients"].items():
+        lines.append(f"  {k.capitalize()}: {v}")
+    return "\n".join(lines)
 
 def time_shaverma():
     print("\nЗаказ готовится...")
