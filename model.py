@@ -14,7 +14,7 @@ USERS_FIELDS = ["login", "password_hash", "age", "role", "phone", "email", "card
 
 def _default_menus():
     return {
-        "pizza_menu": {
+        "shaurma_menu": {
             "Классическая шаурма": 150,
             "Острая шаурма": 175,
             "Шаурма Цезарь": 200,
@@ -27,17 +27,6 @@ def _default_menus():
             "Картошка Фри": 50,
             "Нагетсы": 50,
             "Сырные шарики": 75
-        },
-        "kids_fastfud_menu": {
-            "Мини-Картошка Фри": 25,
-            "Мини-Нагетсы": 25,
-            "Мини-Сырные шарики": 37
-        },
-        "kids_menu": {
-            "Мини-Сырная пицца": 300,
-            "Мини-Пепперони": 400,
-            "Мини-Маргарита": 400,
-            "Мини-Мясная": 500
         },
         "drinks_menu": {
             "Добрый Кола": 75,
@@ -67,10 +56,8 @@ def _save_menus(menus):
         json.dump(menus, f, ensure_ascii=False, indent=2)
 
 _menus = _load_menus()
-pizza_menu = _menus["pizza_menu"]
+shaurma_menu = _menus["shaurma_menu"]
 fastfud_menu = _menus["fastfud_menu"]
-kids_menu = _menus["kids_menu"]
-kids_fastfud_menu = _menus["kids_fastfud_menu"]
 drinks_menu = _menus["drinks_menu"]
 
 robot_state = {
