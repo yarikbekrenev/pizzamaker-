@@ -36,8 +36,10 @@ def handle_restock():
     view.show_message(msg)
 
 def handle_login():
-    login_name = input("Введите логин: ")
-    password = input("Введите пароль: ")
+    login_name = input("Введите логин: ").strip()
+    password = input("Введите пароль: ").strip()
+    login_name = ""
+    password = ""
     if model.is_admin_login(login_name, password):
         ok, msg = model.admin_login(login_name, password)
         if ok:
@@ -52,13 +54,16 @@ def handle_login():
         view.show_error(msg)
 
 def handle_register():
-    login_name = input("Придумайте логин: ")
-    password = input("Придумайте пароль: ")
-    age_raw = input("Сколько вам лет? ")
+    login_name = input("Придумайте логин: ").strip()
+    password = input("Придумайте пароль: ").strip()
+    age_raw = input("Сколько вам лет? ").strip()
     if not age_raw.isdigit():
         view.show_error("возраст должен быть числом")
         return
     ok, msg = model.register(login_name, password, age_raw)
+    login_name = ""
+    password = ""
+    age_raw = ""
     if ok:
         view.show_message(msg)
     else:
@@ -130,7 +135,7 @@ def collect_order_from_menu(menu_dict, title, is_shaurma=False):
                 else:
                     name += " (300 г)"
             
-            quanity = input(f"Сколько порций? ")
+            quanity = input("Сколько порций? ")
             if not quanity.isdigit():
                 view.show_error("Введите число!")
                 continue
@@ -146,29 +151,16 @@ def collect_order_from_menu(menu_dict, title, is_shaurma=False):
 @view.print_receipt
 def handle_order():
     user_age = model.get_user_age(model.get_current_login())
-    full_order = []
+    if user_age is not None and user_age < model.MIN_AGE:
+        model.delete_user(model.get_current_login())
+        model.set_current_login(None)
+        view.show_error(f"Обслуживание недоступно для пользователей младше {model.MIN_AGE} лет. Аккаунт удалён.")
+        return False
 
-    if user_age is not None and user_age < 12:
-        view.show_message("Вам меньше 12 лет — открыто детское меню")
-        full_order += collect_order_from_menu(model.get_available_menu(model.kids_shaurma), "Детская шаурма", is_shaurma=True)
-        full_order += collect_order_from_menu(model.get_available_menu(model.kids_fastfud_menu), "Детский фастфуд")
-        full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
-    else:
-        print("\nКто будет заказывать?")
-        print("1. Взрослый")
-        print("2. Ребёнок (детское меню)")
-        who = input("выбор: ")
-        if who == "1":
-            full_order += collect_order_from_menu(model.get_available_menu(model.adult_shaurma), "Шаурма", is_shaurma=True)
-            full_order += collect_order_from_menu(model.get_available_menu(model.fastfud_menu), "Фастфуд")
-            full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
-        elif who == "2":
-            full_order += collect_order_from_menu(model.get_available_menu(model.kids_shaurma), "Детская шаурма", is_shaurma=True)
-            full_order += collect_order_from_menu(model.get_available_menu(model.kids_fastfud_menu), "Детский фастфуд")
-            full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
-        else:
-            view.show_error("Неверный выбор.")
-            return False
+    full_order = []
+    full_order += collect_order_from_menu(model.get_available_menu(model.shaurma_menu), "Шаурма", is_shaurma=True)
+    full_order += collect_order_from_menu(model.get_available_menu(model.fastfud_menu), "Фастфуд")
+    full_order += collect_order_from_menu(model.get_available_menu(model.drinks_menu), "Напитки")
 
     if not full_order:
         view.show_error("Заказ пуст.")
@@ -223,10 +215,8 @@ def handle_order():
 def handle_show_full_menu():
     is_admin = model.get_user_role(model.get_current_login()) == "admin"
     view.show_full_menu(
-        model.get_available_menu(model.adult_shaurma),
-        model.get_available_menu(model.kids_shaurma),
+        model.get_available_menu(model.shaurma_menu),
         model.get_available_menu(model.fastfud_menu),
-        model.get_available_menu(model.kids_fastfud_menu),
         model.get_available_menu(model.drinks_menu),
         is_admin
     )
@@ -329,13 +319,16 @@ def handle_admin_panel():
         print("2. Показать все заказы")
         print("3. Пополнить ингредиенты")
         print("4. Забанить / Разбанить пользователя")
-        print("5. Логи робота")
+        print("5. Сменить роль пользователю")
+        print("6. Логи робота")
         print("0. Назад")
         c = input("выбор: ")
         if c == "0":
             break
         if c == "1":
             for name, info in model.login_users.items():
+                if name == user:
+                    continue
                 ban_status = "[ЗАБАНЕН]" if info.get("is_banned") == "1" else ""
                 print(f" - {name} {ban_status} | возраст: {info.get('age')} | роль: {info.get('role')}")
                 print(f"   телефон: {model.get_user_phone(name) or '—'}")
@@ -347,9 +340,20 @@ def handle_admin_panel():
             print(model.restock_ingredients())
         elif c == "4":
             target = input("Введите логин пользователя: ").strip()
+            if target == user:
+                view.show_error("Нельзя забанить самого себя")
+                continue
             ok, msg = model.toggle_ban(target)
             view.show_message(msg) if ok else view.show_error(msg)
         elif c == "5":
+            target = input("Введите логин пользователя: ").strip()
+            if target == user:
+                view.show_error("Нельзя менять роль самому себе")
+                continue
+            new_role = input("Новая роль (user/admin): ").strip().lower()
+            ok, msg = model.change_user_role(target, new_role)
+            view.show_message(msg) if ok else view.show_error(msg)
+        elif c == "6":
             try:
                 with open(model.LOGS_FILE, "r", encoding="utf-8") as f:
                     print(f.read() or "(лог пуст)")
