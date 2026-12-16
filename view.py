@@ -74,11 +74,9 @@ def show_menu_category(title, menu_dict, is_admin=False):
             print(f"{i}. {info['img']} {name} - {info['price']} р.")
     print("0. Вернуться назад")
 
-def show_full_menu(adult_shaurma, kids_shaurma, fastfud_menu, kids_fastfud_menu, drinks_menu, is_admin=False):
-    show_menu_category("Шаурма (взрослая)", adult_shaurma, is_admin)
-    show_menu_category("Шаурма (детская)", kids_shaurma, is_admin)
+def show_full_menu(shaurma_menu, fastfud_menu, drinks_menu, is_admin=False):
+    show_menu_category("Шаурма", shaurma_menu, is_admin)
     show_menu_category("Фастфуд", fastfud_menu, is_admin)
-    show_menu_category("Фастфуд (детский)", kids_fastfud_menu, is_admin)
     show_menu_category("Напитки", drinks_menu, is_admin)
 
 def show_order(order, total, username):
