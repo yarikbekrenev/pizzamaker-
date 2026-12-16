@@ -52,6 +52,7 @@ aside{position:sticky;top:20px;align-self:start}
 .toast.err{background:var(--err)}
 .badge{display:inline-block;background:var(--panel);color:var(--accent);font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px}
 .badge.banned{background:var(--err);color:#fff}
+.badge.admin{background:#8e44ad;color:#fff}
 .hidden{display:none}
 .status-line{font-size:13px;color:var(--muted);margin-top:6px}
 
@@ -67,7 +68,8 @@ aside{position:sticky;top:20px;align-self:start}
 .ds-label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
 .ds-card-row{display:flex;gap:8px;margin-top:8px;align-items:center}
 .admin-user-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
-.admin-user-card .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.admin-user-card .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.admin-user-card .actions{display:flex;gap:6px;flex-wrap:wrap}
 
 .size-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 .size-modal.show{display:flex}
@@ -196,15 +198,15 @@ aside{position:sticky;top:20px;align-self:start}
 <div id="tab-auth" class="card hidden" style="padding:18px">
 <h2>Вход</h2>
 <div class="stack" style="margin-bottom:20px">
-<input class="input" id="auth-login" placeholder="Логин">
-<input class="input" id="auth-pass" type="password" placeholder="Пароль">
+<input class="input" id="auth-login" placeholder="Логин" autocomplete="off">
+<input class="input" id="auth-pass" type="password" placeholder="Пароль" autocomplete="off">
 <button class="pay-btn" onclick="doLogin()">Войти</button>
 </div>
 <h2>Регистрация</h2>
 <div class="stack">
-<input class="input" id="reg-login" placeholder="Логин">
-<input class="input" id="reg-pass" type="password" placeholder="Пароль">
-<input class="input" id="reg-age" type="number" placeholder="Возраст" min="1" max="120">
+<input class="input" id="reg-login" placeholder="Логин" autocomplete="off">
+<input class="input" id="reg-pass" type="password" placeholder="Пароль" autocomplete="off">
+<input class="input" id="reg-age" type="number" placeholder="Возраст (от 13 лет)" min="13" max="120">
 <button class="pay-btn warn" onclick="doRegister()">Зарегистрироваться</button>
 </div>
 <div id="auth-status" class="status-line"></div>
@@ -249,6 +251,7 @@ aside{position:sticky;top:20px;align-self:start}
 
 <div class="toast" id="toast"></div>
 <script>
+const MIN_AGE=13;
 const MENUS={
 shaurma:{
 "Классическая шаурма":{price:150,img:"🌯",recipe:{"лаваш":1,"соус":1}},
@@ -256,7 +259,7 @@ shaurma:{
 "Шаурма Цезарь":{price:200,img:"🥗",recipe:{"лаваш":1,"соус":1,"сыр":1}},
 "Шаурма с грибами":{price:175,img:"🍄",recipe:{"лаваш":1,"соус":1,"грибы":1}},
 "Шаурма с сыром":{price:175,img:"🧀",recipe:{"лаваш":1,"соус":1,"сыр":1}},
-"Авторская шаурма":{price:200,img:"👨‍🍳",recipe:{"лаваш":1,"соус":1,"сыр":1,"грибы":1}},
+"Авторская шаурма":{price:200,img:"👨‍🍳",recipe:{"лаваш":1,"соус":1,"сыр":1,"грибы":1,"ананасы":1}},
 "Шаурма-бургер":{price:175,img:"🍔",recipe:{"лаваш":1,"соус":1,"пепперони":1}}
 },
 fastfud:{
@@ -275,8 +278,8 @@ drinks:{
 "Морс Облепиховый":{price:65,img:"🍹",recipe:{}}
 }
 };
-let INGREDIENTS={"лаваш":20,"соус":20,"сыр":20,"пепперони":20,"грибы":20,"перец":20};
-const ADMIN={login:"yarikberkenev",password:"12345"};
+let INGREDIENTS={"лаваш":20,"соус":20,"сыр":20,"пепперони":20,"грибы":20,"перец":20,"ананасы":20};
+const ADMIN={login:"yarikberkenev",password:"67890"};
 const state={cart:[],user:null,admin:false};
 let USERS=JSON.parse(localStorage.getItem("users")||"{}");
 const LS_THEME="shaurma_theme";
@@ -284,6 +287,17 @@ const LS_THEME="shaurma_theme";
 let currentShaurmaName="";
 let currentShaurmaBasePrice=0;
 let currentShaurmaSize=300;
+
+function cleanupUnderage(){
+let changed=false;
+for(const[name,info]of Object.entries(USERS)){
+if(info.role!=="admin"&&typeof info.age==="number"&&info.age<MIN_AGE){
+delete USERS[name];
+changed=true;
+}
+}
+if(changed)saveUsers();
+}
 
 function applyTheme(){
 const t=localStorage.getItem(LS_THEME)||"dark";
@@ -461,13 +475,16 @@ function renderAdmin(){
 const usersList=document.getElementById("admin-users-list");
 usersList.innerHTML="";
 for(const[name,info]of Object.entries(USERS)){
+if(name===state.user)continue;
 const masked=info.card?("*".repeat(Math.max(0,info.card.length-4))+info.card.slice(-4)):"—";
 const isBanned=info.is_banned==="1";
+const isAdminRole=info.role==="admin";
 const div=document.createElement("div");
 div.className="admin-user-card";
-div.innerHTML=`<div class="header"><div><b>${name}</b> <span class="badge ${isBanned?'banned':''}">${isBanned?'ЗАБАНЕН':'Активен'}</span> <span class="badge">${info.role||"user"}</span></div><button class="pay-btn ${isBanned?'':'danger'}" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="toggleBan('${name}')">${isBanned?'Разбанить':'Забанить'}</button></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
+div.innerHTML=`<div class="header"><div><b>${name}</b> <span class="badge ${isBanned?'banned':''}">${isBanned?'ЗАБАНЕН':'Активен'}</span> <span class="badge ${isAdminRole?'admin':''}">${info.role||"user"}</span></div><div class="actions"><button class="pay-btn ${isBanned?'':'danger'}" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="toggleBan('${name}')">${isBanned?'Разбанить':'Забанить'}</button><button class="pay-btn neutral" style="width:auto;margin:0;padding:6px 12px;font-size:12px" onclick="changeRole('${name}')">Роль</button></div></div><div class="status-line">возраст: ${info.age||"—"}</div><div class="status-line">телефон: ${info.phone||"—"}</div><div class="status-line">почта: ${info.email||"—"}</div><div class="status-line">карта: ${masked}</div>`;
 usersList.appendChild(div);
 }
+if(!usersList.innerHTML)usersList.innerHTML='<div class="status-line">Нет других пользователей</div>';
 
 const ordersList=document.getElementById("admin-orders-list");
 ordersList.innerHTML="";
@@ -500,6 +517,18 @@ renderAdmin();
 toast("Статус бана изменён");
 }
 
+function changeRole(username){
+if(!state.admin){toast("Только админ",true);return;}
+if(username===state.user){toast("Нельзя менять роль себе",true);return;}
+const current=USERS[username].role||"user";
+const next=current==="admin"?"user":"admin";
+if(!confirm(`Изменить роль ${username} с ${current} на ${next}?`))return;
+USERS[username].role=next;
+saveUsers();
+renderAdmin();
+toast(`Роль ${username}: ${next}`);
+}
+
 function renderOrders(){
 const box=document.getElementById("orders-list");
 const orders=JSON.parse(localStorage.getItem("orders")||"[]").filter(o=>o.user===state.user).slice(-5).reverse();
@@ -518,14 +547,25 @@ const s=document.getElementById("auth-status");
 s.textContent=state.user?`Вошли как ${state.user}${state.admin?" (админ)":""}`:"Не авторизованы";
 }
 
+function clearAuthInputs(){
+["auth-login","auth-pass","reg-login","reg-pass","reg-age"].forEach(id=>{
+const el=document.getElementById(id);
+if(el)el.value="";
+});
+}
+
 async function doLogin(){
-const login=document.getElementById("auth-login").value.trim();
-const pass=document.getElementById("auth-pass").value;
+const loginInput=document.getElementById("auth-login");
+const passInput=document.getElementById("auth-pass");
+const login=loginInput.value.trim();
+const pass=passInput.value;
 if(!login||!pass){toast("Заполните поля",true);return;}
 if(login===ADMIN.login&&pass===ADMIN.password){
 state.user=login;
 state.admin=true;
-if(!USERS[login]){USERS[login]={age:null,phone:"",email:"",card:"",is_banned:"0"};saveUsers();}
+if(!USERS[login]){USERS[login]={age:null,phone:"",email:"",card:"",is_banned:"0",role:"admin"};saveUsers();}
+else{USERS[login].role="admin";saveUsers();}
+clearAuthInputs();
 toast("Админ-доступ получен");
 updateAuthStatus();
 updateNav();
@@ -533,12 +573,20 @@ renderMenu();
 showTab("admin");
 return;
 }
-if(!USERS[login]){toast("Нет такого пользователя",true);return;}
-if(USERS[login].is_banned==="1"){toast("Ваш аккаунт заблокирован администратором",true);return;}
+if(!USERS[login]){clearAuthInputs();toast("Нет такого пользователя",true);return;}
+if(USERS[login].is_banned==="1"){clearAuthInputs();toast("Ваш аккаунт заблокирован администратором",true);return;}
+if(typeof USERS[login].age==="number"&&USERS[login].age<MIN_AGE&&USERS[login].role!=="admin"){
+delete USERS[login];
+saveUsers();
+clearAuthInputs();
+toast(`Аккаунт удалён: возраст меньше ${MIN_AGE} лет`,true);
+return;
+}
 const hash=await sha256(pass);
-if(USERS[login].passHash!==hash){toast("Неверный пароль",true);return;}
+if(USERS[login].passHash!==hash){clearAuthInputs();toast("Неверный пароль",true);return;}
 state.user=login;
-state.admin=false;
+state.admin=USERS[login].role==="admin";
+clearAuthInputs();
 toast(`Добро пожаловать, ${login}!`);
 updateAuthStatus();
 updateNav();
@@ -547,15 +595,20 @@ showTab("menu");
 }
 
 async function doRegister(){
-const login=document.getElementById("reg-login").value.trim();
-const pass=document.getElementById("reg-pass").value;
-const age=parseInt(document.getElementById("reg-age").value);
+const loginInput=document.getElementById("reg-login");
+const passInput=document.getElementById("reg-pass");
+const ageInput=document.getElementById("reg-age");
+const login=loginInput.value.trim();
+const pass=passInput.value;
+const age=parseInt(ageInput.value);
 if(!login||!pass||!age){toast("Заполните все поля",true);return;}
-if(login===ADMIN.login){toast("Это имя занято",true);return;}
-if(USERS[login]){toast("Логин занят",true);return;}
+if(age<MIN_AGE){clearAuthInputs();toast(`Обслуживание недоступно для пользователей младше ${MIN_AGE} лет`,true);return;}
+if(login===ADMIN.login){clearAuthInputs();toast("Это имя занято",true);return;}
+if(USERS[login]){clearAuthInputs();toast("Логин занят",true);return;}
 const hash=await sha256(pass);
-USERS[login]={passHash:hash,age,phone:"",email:"",card:"",is_banned:"0"};
+USERS[login]={passHash:hash,age,phone:"",email:"",card:"",is_banned:"0",role:"user"};
 saveUsers();
+clearAuthInputs();
 toast("Регистрация успешна, войдите");
 }
 
@@ -587,6 +640,7 @@ const orders=JSON.parse(localStorage.getItem("orders")||"[]");
 for(const o of orders)if(o.user===state.user)o.user=nn;
 localStorage.setItem("orders",JSON.stringify(orders));
 state.user=nn;
+document.getElementById("set-login").value="";
 toast("Имя изменено");
 updateNav();
 }
@@ -597,6 +651,7 @@ const v=document.getElementById("set-phone").value.trim();
 if(!v){toast("Введите телефон",true);return;}
 USERS[state.user].phone=v;
 saveUsers();
+document.getElementById("set-phone").value="";
 toast("Телефон сохранён");
 }
 
@@ -606,6 +661,7 @@ const v=document.getElementById("set-email").value.trim();
 if(!v||!v.includes("@")){toast("Введите корректную почту",true);return;}
 USERS[state.user].email=v;
 saveUsers();
+document.getElementById("set-email").value="";
 toast("Почта сохранена");
 }
 
@@ -616,6 +672,7 @@ const digits=raw.replace(/\D/g,"");
 if(digits.length<12){toast("Номер карты слишком короткий",true);return;}
 USERS[state.user].card=digits;
 saveUsers();
+document.getElementById("set-card").value="";
 toast("Карта привязана: ****"+digits.slice(-4));
 }
 
@@ -630,7 +687,7 @@ toast("Аккаунт удалён");
 }
 
 function doRestock(){
-INGREDIENTS={"лаваш":20,"соус":20,"сыр":20,"пепперони":20,"грибы":20,"перец":20};
+INGREDIENTS={"лаваш":20,"соус":20,"сыр":20,"пепперони":20,"грибы":20,"перец":20,"ананасы":20};
 renderMenu();
 renderAdmin();
 toast("Ингредиенты пополнены до 20");
@@ -657,6 +714,7 @@ document.getElementById("admin-stock").classList.toggle("hidden",tab!=="stock");
 });
 });
 
+cleanupUnderage();
 applyTheme();
 renderMenu();
 renderCart();
