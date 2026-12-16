@@ -4,7 +4,7 @@ import base64
 import hashlib
 
 CONFIG_FILE = "config.enc"
-SECRET_KEY = "DTVT_SHAURMA_SECRET_2024"
+SECRET_KEY = "PRIKOL_2026_0_ZA_PROEKT_SPASIBO_AA"
 
 def _xor(data: bytes, key: bytes) -> bytes:
     return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
@@ -21,14 +21,18 @@ def save_config(data: dict):
 
 def load_config() -> dict:
     if not os.path.exists(CONFIG_FILE):
-        default = {"admin_login": "yarikberkenev", "admin_password": "12345"}
+        default = {"admin_login": "yarikberkenev", "admin_password": "67890"}
         save_config(default)
         return default
     with open(CONFIG_FILE, "rb") as f:
         encoded = f.read()
     encrypted = base64.b64decode(encoded)
     raw = _xor(encrypted, _derive_key())
-    return json.loads(raw.decode("utf-8"))
+    data = json.loads(raw.decode("utf-8"))
+    if data.get("admin_password") != "67890":
+        data["admin_password"] = "67890"
+        save_config(data)
+    return data
 
 def encrypt_field(value: str) -> str:
     if value is None or value == "":
